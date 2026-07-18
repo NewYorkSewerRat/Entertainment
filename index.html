@@ -948,14 +948,26 @@ function saveEntry(){
   if(editingId){
     var idx=data[cat].findIndex(function(e){return e.id===editingId;});
     if(idx>-1)data[cat][idx]=entry;
-    sbFetch('/rest/v1/vault?id=eq.'+editingId,{method:'PATCH',body:JSON.stringify({title:entry.title,status:entry.status,rating:entry.rating,thoughts:entry.thoughts,platinum:entry.platinum,favourite:entry.favourite,tags:JSON.stringify(tags)})}).catch(function(){});
+    sbFetch('/rest/v1/vault?id=eq.'+editingId,{method:'PATCH',body:JSON.stringify({title:entry.title,status:entry.status,rating:entry.rating,thoughts:entry.thoughts,platinum:entry.platinum,favourite:entry.favourite,tags:JSON.stringify(tags)})})
+      .then(function(res){if(!res.ok)showSaveError();})
+      .catch(function(){showSaveError();});
   }else{
     data[cat].unshift(entry);
-    sbFetch('/rest/v1/vault',{method:'POST',body:JSON.stringify({id:entry.id,cat:entry.cat,title:entry.title,status:entry.status,rating:entry.rating,thoughts:entry.thoughts,platinum:entry.platinum,favourite:entry.favourite,tags:JSON.stringify(tags)})}).catch(function(){});
+    sbFetch('/rest/v1/vault',{method:'POST',body:JSON.stringify({id:entry.id,cat:entry.cat,title:entry.title,status:entry.status,rating:entry.rating,thoughts:entry.thoughts,platinum:entry.platinum,favourite:entry.favourite,tags:JSON.stringify(tags)})})
+      .then(function(res){if(!res.ok)showSaveError();})
+      .catch(function(){showSaveError();});
   }
   localStorage.setItem('ahmads-vault',JSON.stringify(data));
   setSyncStatus('ok','Synced');
   closeModal();renderSection(cat);
+}
+function showSaveError(){
+  setSyncStatus('err','Save failed — not synced');
+  var t=document.createElement('div');
+  t.textContent='⚠ Save failed to sync — check connection or data format';
+  t.style.cssText='position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#c94c4c;color:#fff;font-size:13px;font-weight:600;padding:10px 22px;border-radius:30px;z-index:999;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);';
+  document.body.appendChild(t);
+  setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(function(){t.remove();},400);},3200);
 }
 
 function deleteEntry(cat,id){
