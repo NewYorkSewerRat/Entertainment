@@ -2,1114 +2,1285 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#080706"/>
 <title>Ahmad's Vault</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=League+Gothic&family=Outfit:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
-:root{--bg:#0a0a0c;--bg2:#111116;--bg3:#18181f;--bg4:#1f1f28;--bg5:#262632;--gold:#c9a84c;--gold2:#e8c97a;--gold3:#f5e4b0;--gold-dim:rgba(201,168,76,0.15);--gold-border:rgba(201,168,76,0.25);--text:#f0ead8;--text2:#9e9880;--text3:#5a5640;--red:#c94c4c;--blue:#4c7ec9;--green:#4caa6e;--purple:#8b6ec9;--orange:#c97a3a;--teal:#3aa89b;--radius:10px;}
-*{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-weight:300;min-height:100vh;background-image:radial-gradient(ellipse at 20% 0%,rgba(201,168,76,0.06) 0%,transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(201,168,76,0.04) 0%,transparent 50%);}
-header{text-align:center;padding:52px 20px 36px;position:relative;}
-header::after{content:'';display:block;width:120px;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:20px auto 0;}
-.header-eyebrow{font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:10px;}
-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,7vw,58px);font-weight:600;color:var(--text);line-height:1;letter-spacing:-1px;}
-h1 span{color:var(--gold);font-style:italic;}
-.header-sub{font-size:13px;color:var(--text3);margin-top:8px;letter-spacing:1px;}
-.sync-bar{max-width:960px;margin:0 auto;padding:10px 16px 0;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;}
-.sync-status{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:6px;}
-.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);}
-.sync-dot.ok{background:var(--green);}
-.sync-dot.err{background:var(--red);}
-.sync-dot.loading{background:var(--gold);animation:pulse .8s infinite;}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.backup-bar{display:flex;gap:8px;}
-.backup-btn{background:var(--bg2);border:1px solid var(--gold-border);color:var(--text2);font-family:'Outfit',sans-serif;font-size:11px;padding:6px 14px;border-radius:20px;cursor:pointer;transition:all .2s;}
-.backup-btn:hover{border-color:var(--gold);color:var(--gold);}
-.stats-bar{display:flex;justify-content:center;max-width:680px;margin:16px auto 40px;border:1px solid var(--gold-border);border-radius:var(--radius);overflow:hidden;background:var(--bg2);}
-.stat-item{flex:1;text-align:center;padding:14px 8px;border-right:1px solid var(--gold-border);}
-.stat-item:last-child{border-right:none;}
-.stat-num{display:block;font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--gold2);line-height:1;}
-.stat-lbl{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-top:3px;}
-.tabs-wrap{display:flex;justify-content:center;gap:6px;padding:0 16px;margin-bottom:32px;flex-wrap:wrap;}
-.tab-btn{background:var(--bg2);border:1px solid var(--gold-border);color:var(--text2);font-family:'Outfit',sans-serif;font-size:13px;font-weight:400;letter-spacing:1px;padding:9px 22px;border-radius:30px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px;}
-.tab-btn:hover{border-color:var(--gold);color:var(--gold);}
-.tab-btn.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold2);}
-.main{max-width:960px;margin:0 auto;padding:0 16px 80px;}
-.section{display:none;}.section.active{display:block;}
-.filter-row{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
-.filter-pills{display:flex;gap:5px;flex-wrap:wrap;}
-.pill{padding:5px 13px;border-radius:20px;font-size:11px;letter-spacing:.5px;cursor:pointer;border:1px solid transparent;transition:all .18s;font-weight:400;}
-.pill.all{background:var(--bg3);border-color:var(--gold-border);color:var(--text2);}
-.pill.watching{background:rgba(76,126,201,.12);border-color:rgba(76,126,201,.3);color:#7aa8e8;}
-.pill.playing{background:rgba(58,168,155,.12);border-color:rgba(58,168,155,.3);color:#5dcfbf;}
-.pill.onhold{background:rgba(201,122,58,.12);border-color:rgba(201,122,58,.3);color:#e8a060;}
-.pill.backlog{background:rgba(139,110,201,.12);border-color:rgba(139,110,201,.3);color:#b09ee8;}
-.pill.completed{background:rgba(76,170,110,.12);border-color:rgba(76,170,110,.3);color:#6dcc96;}
-.pill.dropped{background:rgba(201,76,76,.12);border-color:rgba(201,76,76,.3);color:#e87a7a;}
-.pill.planned{background:rgba(201,168,76,.12);border-color:rgba(201,168,76,.3);color:#e8c97a;}
-.pill.active-filter,.pill:hover{filter:brightness(1.3);border-color:currentColor;}
-.add-btn{background:var(--gold-dim);border:1px solid var(--gold);color:var(--gold2);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;padding:8px 20px;border-radius:8px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;letter-spacing:.5px;}
-.add-btn:hover{background:rgba(201,168,76,.25);}
-.entries-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
-.entry-card{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--radius);padding:18px;transition:border-color .2s,transform .2s;position:relative;overflow:hidden;}
-.entry-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
-.entry-card.watching::before{background:linear-gradient(to right,transparent,#4c7ec9,transparent);}
-.entry-card.playing::before{background:linear-gradient(to right,transparent,#3aa89b,transparent);}
-.entry-card.onhold::before{background:linear-gradient(to right,transparent,#c97a3a,transparent);}
-.entry-card.backlog::before{background:linear-gradient(to right,transparent,#8b6ec9,transparent);}
-.entry-card.completed::before{background:linear-gradient(to right,transparent,#4caa6e,transparent);}
-.entry-card.dropped::before{background:linear-gradient(to right,transparent,#c94c4c,transparent);}
-.entry-card.planned::before{background:linear-gradient(to right,transparent,#c9a84c,transparent);}
-.entry-card:hover{border-color:var(--gold-border);transform:translateY(-2px);}
-.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;}
-.card-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--text);line-height:1.2;flex:1;}
-.card-actions{display:flex;gap:4px;transition:opacity .2s;}
-
-.card-act-btn{background:var(--bg3);border:1px solid var(--bg4);color:var(--text3);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
-.card-act-btn:hover{border-color:var(--gold-border);color:var(--gold);}
-.card-act-btn.del:hover{border-color:rgba(201,76,76,.4);color:#e87a7a;}
-.status-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:10px;font-weight:500;}
-.status-badge.watching{background:rgba(76,126,201,.15);color:#7aa8e8;}
-.status-badge.playing{background:rgba(58,168,155,.15);color:#5dcfbf;}
-.status-badge.onhold{background:rgba(201,122,58,.15);color:#e8a060;}
-.status-badge.backlog{background:rgba(139,110,201,.15);color:#b09ee8;}
-.status-badge.completed{background:rgba(76,170,110,.15);color:#6dcc96;}
-.status-badge.dropped{background:rgba(201,76,76,.15);color:#e87a7a;}
-.status-badge.planned{background:rgba(201,168,76,.15);color:#e8c97a;}
-.platinum-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;font-weight:600;background:linear-gradient(135deg,rgba(180,130,255,.25),rgba(255,200,80,.15));border:1px solid rgba(220,180,100,.5);color:#f0c060;}
-.platinum-btn{background:none;border:1px solid var(--bg4);border-radius:20px;font-size:11px;padding:3px 10px;cursor:pointer;color:var(--text3);transition:all .2s;letter-spacing:.5px;display:inline-flex;align-items:center;gap:4px;}
-.platinum-btn:hover{border-color:rgba(220,180,100,.5);color:#f0c060;}
-.platinum-btn.active{background:linear-gradient(135deg,rgba(180,130,255,.2),rgba(255,200,80,.15));border-color:rgba(220,180,100,.5);color:#f0c060;}
-.entry-card.platinumed{
-  background:linear-gradient(145deg,#1a1030,#120d24,#1e1535) !important;
-  border-color:rgba(220,180,100,.4) !important;
-  box-shadow:0 0 0 1px rgba(220,180,100,.2), 0 4px 24px rgba(160,100,255,.15), 0 0 40px rgba(160,100,255,.06);
+:root{
+  color-scheme:dark;
+  --black:#080706;--pit:#110f0b;--velvet:#1b1711;--line:#3a3222;
+  --gold:#c9a84c;--gilt:#e8c97a;--cream:#f0ead8;--dust:#b3aa92;--red:#e58377;
+  --poster:'League Gothic','Oswald','Arial Narrow',Impact,sans-serif;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --ui:'Outfit',system-ui,sans-serif;
 }
-.entry-card.platinumed::before{
-  background:linear-gradient(to right,rgba(180,130,255,.6),rgba(255,200,80,.8),rgba(180,130,255,.6)) !important;
-  height:2px;
-}
-.entry-card.platinumed .card-title{color:#f0e8ff;}
-.entry-card.platinumed .star.filled{color:#f0c060;}
-.entry-card.platinumed .card-thoughts{color:#a090c0;border-color:rgba(180,130,255,.15);}
-.entry-card.platinumed .status-badge.completed{background:rgba(180,130,255,.2);color:#c8a8ff;border:1px solid rgba(180,130,255,.3);}
-.entry-card.platinumed .card-act-btn{background:rgba(255,255,255,.04);border-color:rgba(180,130,255,.2);}
-@keyframes plat-shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
-.entry-card.platinumed .card-title{
-  background:linear-gradient(90deg,#f0e8ff,#f0c060,#c8a8ff,#f0c060,#f0e8ff);
-  background-size:200% auto;
-  -webkit-background-clip:text;
-  -webkit-text-fill-color:transparent;
-  background-clip:text;
-  animation:plat-shimmer 4s linear infinite;
-}
-.status-dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
-.card-rating{display:flex;gap:3px;margin-bottom:10px;}
-.star{font-size:14px;color:var(--text3);cursor:pointer;transition:color .1s;}
-.star.filled{color:var(--gold);}
-.star:hover{color:var(--gold2);}
-.card-thoughts{font-size:13px;color:var(--text2);line-height:1.6;font-style:italic;border-top:1px solid var(--bg4);padding-top:10px;margin-top:6px;}
-.card-thoughts:empty{display:none;}
-.empty-state{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text3);}
-.empty-icon{font-size:36px;margin-bottom:12px;opacity:.4;}
-.empty-state p{font-size:13px;letter-spacing:1px;}
-.modal-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.85);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;}
-.modal-overlay.open{display:flex;}
-.modal{background:var(--bg2);border:1px solid var(--gold-border);border-radius:14px;padding:30px 28px;width:100%;max-width:440px;animation:modalIn .25s cubic-bezier(.34,1.3,.64,1) forwards;}
-@keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
-.modal-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--gold2);margin-bottom:22px;}
-.form-group{margin-bottom:16px;}
-.form-label{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;font-weight:500;}
-.form-input,.form-select,.form-textarea{width:100%;background:var(--bg3);border:1px solid var(--bg4);border-radius:8px;color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;padding:10px 14px;transition:border-color .2s;outline:none;}
-.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold-border);}
-.form-select option{background:var(--bg3);}
-.form-textarea{resize:vertical;min-height:80px;line-height:1.6;}
-.rating-input{display:flex;gap:6px;}
-.rating-star{font-size:22px;color:var(--text3);cursor:pointer;transition:color .1s;user-select:none;}
-.rating-star.filled{color:var(--gold);}
-.modal-actions{display:flex;gap:10px;margin-top:22px;}
-.btn-save{flex:1;background:var(--gold-dim);border:1px solid var(--gold);color:var(--gold2);font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;padding:11px;border-radius:8px;cursor:pointer;transition:all .2s;letter-spacing:.5px;}
-.btn-save:hover{background:rgba(201,168,76,.25);}
-.btn-cancel{background:var(--bg3);border:1px solid var(--bg4);color:var(--text2);font-family:'Outfit',sans-serif;font-size:14px;padding:11px 20px;border-radius:8px;cursor:pointer;transition:all .2s;}
-.btn-cancel:hover{border-color:var(--gold-border);color:var(--text);}
-::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--black);color:var(--cream);font:400 16px/1.5 var(--ui);min-height:100dvh;padding-bottom:max(40px,env(safe-area-inset-bottom));overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--gilt);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 
-/* SEARCH & SORT ROW */
-.search-sort-row{display:flex;gap:8px;margin-bottom:12px;align-items:center;}
-.search-input{flex:1;background:var(--bg3);border:1px solid var(--bg4);border-radius:8px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;padding:8px 14px;outline:none;transition:border-color .2s;}
-.search-input:focus{border-color:var(--gold-border);}
-.search-input::placeholder{color:var(--text3);}
-.sort-btn{background:var(--bg3);border:1px solid var(--bg4);color:var(--text2);font-size:12px;padding:8px 14px;border-radius:8px;cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:5px;}
-.sort-btn:hover{border-color:var(--gold-border);color:var(--gold);}
-.sort-dropdown{position:relative;}
-.sort-menu{display:none;position:absolute;top:100%;right:0;margin-top:4px;background:var(--bg2);border:1px solid var(--bg4);border-radius:10px;overflow:hidden;z-index:50;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
-.sort-menu.open{display:block;}
-.sort-option{display:block;width:100%;padding:10px 16px;font-size:13px;color:var(--text2);background:none;border:none;cursor:pointer;text-align:left;transition:all .15s;font-family:'Outfit',sans-serif;}
-.sort-option:hover{background:var(--bg3);color:var(--text);}
-.sort-option.active{color:var(--gold);}
+/* top */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding-top:max(14px,env(safe-area-inset-top))}
+.top h1{font:600 30px/1.1 var(--serif);letter-spacing:-.3px;margin-right:auto}
+.top h1 span{color:var(--gold);font-style:italic}
+#sync-status{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;font-size:14px;color:var(--dust);text-align:left}
+#sync-dot{width:8px;height:8px;border-radius:50%;background:var(--dust);flex:none}
+#sync-dot.ok{background:#6dbb84}
+#sync-dot.loading{background:var(--gold)}
+#sync-dot.err{background:var(--red)}
+#sync-status.err{order:9;width:100%;color:var(--red);padding:0;border-top:1px solid var(--line)}
+.icon{width:44px;height:44px;display:grid;place-items:center;color:var(--dust);border-radius:6px;flex:none}
+.icon:hover,.icon[aria-pressed=true]{color:var(--gilt)}
+.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-/* HALF STAR */
-.star-wrap{position:relative;display:inline-block;font-size:14px;cursor:pointer;}
-.star-bg{color:var(--text3);}
-.star-fill{position:absolute;top:0;left:0;overflow:hidden;color:var(--gold);}
-.star-fill.half{width:50%;}
-.star-fill.full{width:100%;}
-.star-wrap:hover .star-bg{color:var(--gold2);}
+/* sections */
+.tabs{position:sticky;top:0;z-index:20;background:var(--black);border-bottom:1px solid var(--line);margin-top:6px}
+.tabs .wrap{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:12px 0 11px;font-size:16px;color:var(--dust);border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--cream);border-color:var(--gold);font-weight:500}
+.tab:hover{color:var(--cream)}
 
-/* TAGS */
-.card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
-.tag{font-size:10px;padding:2px 8px;border-radius:10px;background:var(--bg3);border:1px solid var(--bg4);color:var(--text2);}
-.tag.genre{border-color:rgba(76,126,201,.3);color:#7aa8e8;background:rgba(76,126,201,.08);}
-.tag.franchise{border-color:rgba(201,168,76,.3);color:var(--gold2);background:rgba(201,168,76,.08);}
-.tag-filter-active{border-color:currentColor!important;filter:brightness(1.3);}
+/* feature */
+.feature{display:block;position:relative;width:100%;overflow:hidden;text-align:left;margin:16px 0 4px;color:var(--cream);background:var(--ground);border-radius:4px;isolation:isolate}
+.feature svg{position:absolute;z-index:-1;right:-4%;top:50%;height:190%;aspect-ratio:2/3;translate:0 -50%;color:var(--gold);opacity:.6;-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 65%);mask-image:linear-gradient(90deg,transparent 4%,#000 65%)}
+.feature>span{display:block;max-width:680px;padding:26px 22px 24px}
+.feature small{display:block;font-size:15px;color:var(--gilt);margin-bottom:8px}
+.feature b{display:block;font:400 clamp(46px,12.5vw,104px)/.88 var(--poster);text-transform:uppercase;text-wrap:balance;overflow-wrap:break-word;margin-bottom:14px}
+.feature b.long{font-size:clamp(36px,9vw,72px)}
+.feature q{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:italic 500 20px/1.35 var(--serif);quotes:none;max-width:34ch;margin-top:10px}
 
-/* TAG SELECTOR IN MODAL */
-.tag-section-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;font-weight:500;}
-.tag-grid{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
-.tag-option{font-size:11px;padding:4px 11px;border-radius:20px;cursor:pointer;border:1px solid var(--bg4);background:var(--bg3);color:var(--text2);transition:all .15s;user-select:none;}
-.tag-option:hover{border-color:var(--bg5);color:var(--text);}
-.tag-option.selected.genre{border-color:rgba(76,126,201,.5);color:#7aa8e8;background:rgba(76,126,201,.12);}
-.tag-option.selected.franchise{border-color:rgba(201,168,76,.5);color:var(--gold2);background:rgba(201,168,76,.12);}
+/* tools */
+.tools{display:flex;gap:8px;align-items:center;margin-top:16px}
+.search{flex:1;min-width:0;height:44px;padding:0 14px;background:var(--pit);border:1px solid var(--line);border-radius:6px;font-size:16px;-webkit-appearance:none;appearance:none}
+.search::placeholder{color:var(--dust)}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:6px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--black)}
+.btn.gold:hover{background:var(--gilt)}
+.btn.warn{color:var(--red)}
+.icon.on{color:var(--gilt);position:relative}
+.icon.on::after{content:'';position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin:12px -16px 0;padding:0 16px;scrollbar-width:none}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:18px;font-size:15px;color:var(--dust);display:inline-flex;align-items:center;gap:7px}
+.chip i{font-style:normal;color:inherit;opacity:.75;font-variant-numeric:tabular-nums}
+.chip:hover{color:var(--cream)}
+.chip[aria-pressed=true],.chip[aria-checked=true]{background:var(--gold);border-color:var(--gold);color:var(--black);font-weight:500}
 
-/* FAVOURITE */
-.fav-btn{background:none;border:none;font-size:16px;cursor:pointer;padding:2px;transition:transform .15s;line-height:1;flex-shrink:0;}
-.fav-btn:hover{transform:scale(1.2);}
-.entry-card.favourited{border-color:rgba(201,76,76,.2);}
+/* poster wall */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,158px),1fr));gap:18px 10px;margin-top:18px}
+@media(min-width:700px){.wall{gap:26px 18px}}
+.film{display:block;width:100%;text-align:left;content-visibility:auto;contain-intrinsic-size:auto 200px}
+.film .under{display:flex;align-items:center;gap:6px;min-height:22px;margin-top:7px;font-size:14px;line-height:1.3;color:var(--dust)}
+.under .score{color:var(--gilt);font-variant-numeric:tabular-nums}
+.under .fav{color:var(--red);margin-left:auto}
+.poster{display:block;position:relative;aspect-ratio:2/3;overflow:hidden;container-type:inline-size;background:var(--ground);color:var(--ink,var(--cream));border-radius:3px;isolation:isolate}
+.poster svg{position:absolute;inset:0;width:100%;height:100%;z-index:-2;color:var(--motif,var(--gold))}
+.poster::after{content:'';position:absolute;inset:3.5cqw;border:1px solid var(--motif,var(--gold));opacity:.45;pointer-events:none}
+.poster b{position:absolute;left:8cqw;right:8cqw;font:400 20cqw/.92 var(--poster);text-transform:uppercase;overflow-wrap:break-word}
+.poster.low b{bottom:9cqw}
+.poster.high b{top:9cqw}
+.poster::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--ground) 12%,color-mix(in srgb,var(--ground) 82%,transparent) 42%,transparent 72%)}
+.poster.high::before{background:linear-gradient(to bottom,var(--ground) 12%,color-mix(in srgb,var(--ground) 82%,transparent) 42%,transparent 72%)}
+.film:hover .poster::after,.film:focus-visible .poster::after{opacity:1}
+.poster.platinum{--ground:#d8d3c6;--ink:#14110d;--motif:#6d5a2a}
+.film.dropped .poster{filter:grayscale(.85) brightness(.7)}
 
-/* INSIGHTS TAB */
-.insights-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
-.insight-card{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--radius);padding:16px;}
-.insight-card.wide{grid-column:1/-1;}
-.insight-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;font-weight:500;}
-.insight-value{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--gold2);line-height:1;margin-bottom:4px;}
-.insight-sub{font-size:12px;color:var(--text2);}
-.insight-bar-wrap{display:flex;flex-direction:column;gap:6px;}
-.insight-bar-row{display:flex;align-items:center;gap:8px;}
-.insight-bar-label{font-size:12px;color:var(--text2);width:90px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.insight-bar-track{flex:1;background:var(--bg4);border-radius:20px;height:5px;overflow:hidden;}
-.insight-bar-fill{height:100%;border-radius:20px;background:linear-gradient(to right,var(--gold),var(--gold2));transition:width .5s ease;}
-.insight-bar-count{font-size:11px;color:var(--text3);width:24px;text-align:right;flex-shrink:0;}
-.tab-btn.t-insights.active{background:rgba(76,170,110,.12);border-color:var(--green);color:var(--green);}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.poster img.ok{opacity:1}
+.poster:has(img.ok)::after{display:none}
+.poster.platinum:has(img.ok)::after{display:block;inset:0;border:3px solid #e4e0d6;opacity:1}
+.feature img{position:absolute;z-index:-1;right:0;top:0;height:100%;width:min(52%,300px);object-fit:cover;object-position:50% 20%;opacity:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
+.feature img.ok{opacity:.85}
+.feature img.ok~svg{display:none}
+.feature:has(img.ok)>span{padding-right:min(34%,240px)}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin:14px 0;align-items:start}
+.pp-grid button{display:block;text-align:left;font-size:14px;line-height:1.3;color:var(--dust)}
+.pp-grid button:hover{color:var(--cream)}
+.pp-grid img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:3px;margin-bottom:6px;background:var(--velvet)}
+.pp-grid .meta{grid-column:1/-1;color:var(--dust)}
+.pp-row{display:flex;gap:8px}
 
-/* AVN */
-.entry-card.pauseddev::before{background:linear-gradient(to right,transparent,#a855f7,transparent);}
-.status-badge.pauseddev{background:rgba(168,85,247,.15);color:#c084fc;}
-.pill.pauseddev{background:rgba(168,85,247,.12);border-color:rgba(168,85,247,.3);color:#c084fc;}
-.tab-btn.t-avn.active{background:rgba(168,85,247,.15);border-color:#a855f7;color:#c084fc;}
-.avn-badge{font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(168,85,247,.12);color:#c084fc;border:1px solid rgba(168,85,247,.25);}
+/* review list */
+.list{margin-top:10px;display:grid}
+@media(min-width:900px){.list{grid-template-columns:1fr 1fr;column-gap:40px}}
+.line{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);text-align:left;align-items:start;content-visibility:auto;contain-intrinsic-size:auto 130px}
+.line h3{font:400 27px/1 var(--poster);text-transform:uppercase;letter-spacing:.2px;overflow-wrap:anywhere}
+.line .under{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:15px;color:var(--dust);margin:5px 0 4px}
+.line p{font:italic 500 19px/1.4 var(--serif);color:var(--cream);overflow-wrap:anywhere}
+.stars{display:inline-block;font-size:1em;letter-spacing:.06em;line-height:1;background:linear-gradient(90deg,var(--gold) var(--r),#51472f var(--r));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.empty{padding:56px 0;max-width:36ch}
+.empty h2{font:400 44px/.95 var(--poster);text-transform:uppercase;margin-bottom:10px}
+.empty p{color:var(--dust);margin-bottom:18px}
 
-/* AVN STATS BAR */
-.avn-stats-bar{display:none;flex-direction:column;gap:0;max-width:680px;margin:0 auto 16px;border:1px solid rgba(168,85,247,.25);border-radius:var(--radius);overflow:hidden;background:var(--bg2);}
-.avn-stats-bar.visible{display:flex;}
-.avn-stats-row{display:flex;}
-.avn-stat-item{flex:1;text-align:center;padding:12px 8px;border-right:1px solid rgba(168,85,247,.15);}
-.avn-stat-item:last-child{border-right:none;}
-.avn-stat-num{display:block;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:#c084fc;line-height:1;}
-.avn-stat-lbl{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-top:3px;}
+/* sheets */
+dialog{margin:auto;border:0;background:var(--pit);color:var(--cream);width:min(560px,100%);max-width:100%;max-height:min(90dvh,860px);overflow:auto;overscroll-behavior:contain;border-radius:8px;padding:0}
+dialog::backdrop{background:rgba(4,3,2,.8)}
+@media(max-width:620px){dialog{margin:auto 0 0;border-radius:14px 14px 0 0;max-height:92dvh}}
+.sheet{padding:18px 18px max(22px,env(safe-area-inset-bottom))}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sheet h2{font:600 28px/1.15 var(--serif)}
+.sheet h3{font-size:15px;font-weight:500;color:var(--dust);margin:20px 0 9px}
+.menu .row{display:block;width:100%;min-height:52px;padding:10px 0;text-align:left;border-top:1px solid var(--line)}
+.menu .row small{display:block;font-size:14px;color:var(--dust)}
+.menu .row:hover{color:var(--gilt)}
+.menu .row:disabled{opacity:.6}
+.detail{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:end}
+@media(min-width:621px){.detail{grid-template-columns:190px 1fr;gap:24px}}
+.detail h2{font:400 38px/.95 var(--poster);text-transform:uppercase;overflow-wrap:anywhere}
+.detail .meta{color:var(--dust);font-size:15px;margin-top:8px}
+.quote{font:italic 500 22px/1.42 var(--serif);margin:20px 0 4px;overflow-wrap:anywhere;white-space:pre-line}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.acts .btn[aria-pressed=true]{border-color:var(--gold);color:var(--gilt)}
+.rate{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:44px}
+.rate .stars{font-size:36px;letter-spacing:0;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding:4px 0;border-radius:4px}
+.rate output{font-size:17px;color:var(--gilt);min-width:26px;font-variant-numeric:tabular-nums}
+.rate button{font-size:15px;color:var(--dust);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.field{display:block;margin-top:16px;font-size:15px;color:var(--dust)}
+.field input,.field select,.field textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;font-size:16px;color:var(--cream);background:var(--black);border:1px solid var(--line);border-radius:6px}
+.field textarea{min-height:110px;resize:vertical;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.sheet:has(.foot){padding-bottom:0}
+.foot{position:sticky;bottom:0;display:flex;gap:8px;padding:14px 0 max(18px,env(safe-area-inset-bottom));margin-top:20px;background:linear-gradient(transparent,var(--pit) 14px)}
+.foot .gold{flex:1}
+.pin{display:flex;justify-content:center;gap:16px;margin:18px 0 22px}
+.pin span{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold)}
+.pin span.filled{background:var(--gold)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto}
+.pad button{height:58px;font:400 30px/1 var(--poster);background:var(--velvet);border-radius:6px}
+.pad button:active{background:var(--line)}
+#pin-error{text-align:center;color:var(--red);min-height:1.5em;margin-top:12px}
+#pin-sheet{width:min(360px,100%)}
 
-/* LOCK BUTTON */
-.lock-btn{position:fixed;bottom:24px;left:20px;width:44px;height:44px;border-radius:50%;background:var(--bg2);border:1px solid var(--bg4);color:var(--text3);font-size:18px;cursor:pointer;z-index:50;display:flex;align-items:center;justify-content:center;transition:all .2s;box-shadow:0 4px 16px rgba(0,0,0,.3);}
-.lock-btn:hover{border-color:rgba(168,85,247,.4);color:#c084fc;}
-.lock-btn.unlocked{border-color:rgba(168,85,247,.4);color:#c084fc;background:rgba(168,85,247,.1);}
+/* insights */
+.sum{font:400 clamp(46px,12vw,96px)/.92 var(--poster);text-transform:uppercase;margin:26px 0 12px;text-wrap:balance}
+.sum-sub{color:var(--dust);font-size:17px;max-width:52ch}
+.charts{display:grid;gap:36px 48px;margin-top:34px}
+@media(min-width:800px){.charts{grid-template-columns:1fr 1fr}}
+.charts h2{font:600 26px/1.2 var(--serif);margin-bottom:12px}
+.bar{display:grid;grid-template-columns:104px 1fr 34px;gap:12px;align-items:center;padding:5px 0;font-size:15px}
+.bar i{display:block;height:12px;background:var(--gold)}
+.bar span:last-child{text-align:right;color:var(--gilt);font-variant-numeric:tabular-nums}
 
-/* PIN MODAL */
-.pin-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);align-items:center;justify-content:center;}
-.pin-overlay.open{display:flex;}
-.pin-modal{background:var(--bg2);border:1px solid rgba(168,85,247,.3);border-radius:16px;padding:32px 28px;width:100%;max-width:320px;text-align:center;}
-.pin-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:#c084fc;margin-bottom:6px;}
-.pin-subtitle{font-size:12px;color:var(--text2);margin-bottom:24px;letter-spacing:.5px;}
-.pin-dots{display:flex;justify-content:center;gap:12px;margin-bottom:24px;}
-.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(168,85,247,.4);background:transparent;transition:all .15s;}
-.pin-dot.filled{background:#a855f7;border-color:#a855f7;}
-.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.pin-btn{background:var(--bg3);border:1px solid var(--bg4);color:var(--text);font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;padding:14px;border-radius:10px;cursor:pointer;transition:all .15s;}
-.pin-btn:hover{background:var(--bg4);border-color:rgba(168,85,247,.3);}
-.pin-btn:active{transform:scale(.94);}
-.pin-btn.del{font-size:16px;font-family:'Outfit',sans-serif;}
-.pin-btn.wide{grid-column:span 3;font-size:14px;font-family:'Outfit',sans-serif;letter-spacing:1px;text-transform:uppercase;font-weight:400;}
-.pin-error{font-size:12px;color:var(--red);margin-top:12px;min-height:18px;}
+.toast{position:fixed;z-index:60;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:6px;background:var(--cream);color:var(--black);font-size:15px;font-weight:500}
+.toast.bad{background:#7c241c;color:var(--cream)}
+.toast button{color:inherit;text-decoration:underline;text-underline-offset:3px;min-height:28px}
+::view-transition-group(poster){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <p class="header-eyebrow">Personal Collection</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="motifs"></defs></svg>
+
+<header class="top wrap">
   <h1>Ahmad's <span>Vault</span></h1>
-  <p class="header-sub">Movies · Series · Anime · Games</p>
+  <button id="sync-status"><span id="sync-dot"></span><span id="sync-label" role="status">Connecting...</span></button>
+  <button class="icon" id="menu-btn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 
-<div class="sync-bar">
-  <div class="sync-status"><div class="sync-dot loading" id="sync-dot"></div><span id="sync-label">Connecting...</span></div>
-  <div class="backup-bar">
-    <button class="backup-btn" onclick="exportData()">⬇ Export</button>
-    <button class="backup-btn" onclick="document.getElementById('import-input').click()">⬆ Import</button>
-    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)"/>
+<nav class="tabs"><div class="wrap" id="tabs" role="tablist"></div></nav>
+
+<main class="wrap">
+  <div id="library">
+    <div id="feature"></div>
+    <div class="tools">
+      <input class="search" id="search" type="search" autocomplete="off" enterkeyhint="search"/>
+      <button class="icon" id="view-btn"></button>
+      <button class="icon" id="filter-btn" aria-label="Filter and sort"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+      <button class="btn gold" id="add-btn">Add</button>
+    </div>
+    <div class="chips scroll" id="statuses"></div>
+    <div id="results"></div>
   </div>
-</div>
+  <div id="insights" hidden></div>
+</main>
 
-<div class="stats-bar" id="main-stats-bar">
-  <div class="stat-item"><span class="stat-num" id="st-total">0</span><span class="stat-lbl">Total</span></div>
-  <div class="stat-item"><span class="stat-num" id="st-inprogress">0</span><span class="stat-lbl" id="lbl-inprogress">Watching</span></div>
-  <div class="stat-item"><span class="stat-num" id="st-completed">0</span><span class="stat-lbl">Completed</span></div>
-  <div class="stat-item"><span class="stat-num" id="st-onhold">0</span><span class="stat-lbl" id="lbl-onhold">On Hold</span></div>
-  <div class="stat-item"><span class="stat-num" id="st-backlog">0</span><span class="stat-lbl" id="lbl-backlog">Backlog</span></div>
-  <div class="stat-item"><span class="stat-num" id="st-dropped">0</span><span class="stat-lbl">Dropped</span></div>
-</div>
+<dialog id="menu-sheet" aria-labelledby="menu-h"><div class="sheet menu">
+  <div class="sheet-head"><h2 id="menu-h">Menu</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <button class="row" id="export-btn">Export backup</button>
+  <button class="row" id="import-btn">Restore from a backup</button>
+  <button class="row" id="lock-btn"></button>
+  <button class="row" id="signout-btn">Sign out<small>Signs this device out of all four apps</small></button>
+  <input type="file" id="import-input" accept=".json,application/json" hidden/>
+</div></dialog>
 
-<!-- AVN SEPARATE STATS -->
-<div class="avn-stats-bar" id="avn-stats-bar">
-  <div class="avn-stats-row">
-    <div class="avn-stat-item"><span class="avn-stat-num" id="avn-st-total">0</span><span class="avn-stat-lbl">Total</span></div>
-    <div class="avn-stat-item"><span class="avn-stat-num" id="avn-st-playing">0</span><span class="avn-stat-lbl">Playing</span></div>
-    <div class="avn-stat-item"><span class="avn-stat-num" id="avn-st-completed">0</span><span class="avn-stat-lbl">Completed</span></div>
-    <div class="avn-stat-item"><span class="avn-stat-num" id="avn-st-dev">0</span><span class="avn-stat-lbl">In Dev</span></div>
-    <div class="avn-stat-item"><span class="avn-stat-num" id="avn-st-planned">0</span><span class="avn-stat-lbl">Planned</span></div>
-  </div>
-</div>
+<dialog id="filter-sheet" aria-labelledby="filter-h"><div class="sheet">
+  <div class="sheet-head"><h2 id="filter-h">Filter and sort</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="filter-body"></div>
+  <div class="foot"><button class="btn" id="filter-clear">Clear</button><button class="btn gold" id="filter-done" data-close></button></div>
+</div></dialog>
 
-<div class="tabs-wrap">
-  <button class="tab-btn active" onclick="switchTab('movies',this)"><span>🎬</span> Movies</button>
-  <button class="tab-btn" onclick="switchTab('series',this)"><span>📺</span> Series</button>
-  <button class="tab-btn" onclick="switchTab('anime',this)"><span>⛩️</span> Anime</button>
-  <button class="tab-btn" onclick="switchTab('games',this)"><span>🎮</span> Games</button>
-  <button class="tab-btn t-insights" onclick="switchTab('insights',this)"><span>📊</span> Insights</button>
-  <button class="tab-btn t-avn" id="avn-tab-btn" style="display:none;" onclick="switchTab('avn',this)"><span>🔞</span> AVN</button>
-</div>
+<dialog id="detail-sheet" aria-labelledby="detail-h"><div class="sheet" id="detail-body"></div></dialog>
 
-<div class="main">
-  <div id="sec-movies" class="section active"></div>
-  <div id="sec-series" class="section"></div>
-  <div id="sec-anime" class="section"></div>
-  <div id="sec-games" class="section"></div>
-  <div id="sec-insights" class="section"></div>
-  <div id="sec-avn" class="section"></div>
-</div>
-
-<!-- LOCK BUTTON -->
-<button class="lock-btn" id="lock-btn" onclick="handleLock()" title="AVN Section">🔒</button>
-
-<!-- PIN MODAL -->
-<div class="pin-overlay" id="pin-overlay">
-  <div class="pin-modal">
-    <p class="pin-title" id="pin-title">Enter PIN</p>
-    <p class="pin-subtitle" id="pin-subtitle">Enter your 4-digit PIN to access AVN</p>
-    <div class="pin-dots" id="pin-dots">
-      <div class="pin-dot" id="pd0"></div>
-      <div class="pin-dot" id="pd1"></div>
-      <div class="pin-dot" id="pd2"></div>
-      <div class="pin-dot" id="pd3"></div>
-    </div>
-    <div class="pin-grid">
-      <button class="pin-btn" onclick="pinInput('1')">1</button>
-      <button class="pin-btn" onclick="pinInput('2')">2</button>
-      <button class="pin-btn" onclick="pinInput('3')">3</button>
-      <button class="pin-btn" onclick="pinInput('4')">4</button>
-      <button class="pin-btn" onclick="pinInput('5')">5</button>
-      <button class="pin-btn" onclick="pinInput('6')">6</button>
-      <button class="pin-btn" onclick="pinInput('7')">7</button>
-      <button class="pin-btn" onclick="pinInput('8')">8</button>
-      <button class="pin-btn" onclick="pinInput('9')">9</button>
-      <button class="pin-btn" onclick="pinInput('0')" style="grid-column:2;">0</button>
-      <button class="pin-btn del" onclick="pinDel()">⌫</button>
-      <button class="pin-btn wide" onclick="closePinModal()">Cancel</button>
-    </div>
-    <div class="pin-error" id="pin-error"></div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="modal-overlay">
-  <div class="modal" style="max-height:90vh;overflow-y:auto;">
-    <p class="modal-title" id="modal-title">Add Entry</p>
-    <input type="hidden" id="edit-id"/>
-    <input type="hidden" id="edit-cat"/>
-    <div class="form-group"><label class="form-label">Title</label><input class="form-input" id="f-title" type="text" placeholder="Enter title..."/></div>
-    <div class="form-group"><label class="form-label">Status</label><select class="form-select" id="f-status"></select></div>
-    <div class="form-group">
-      <label class="form-label">Rating</label>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <div class="rating-input" id="rating-input" style="gap:2px;"></div>
-        <span id="rating-display" style="font-size:13px;color:var(--gold2);min-width:28px;">0</span>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Genre Tags</label>
-      <div class="tag-grid" id="genre-tag-grid"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Franchise / Universe</label>
-      <div class="tag-grid" id="franchise-tag-grid"></div>
-    </div>
-    <div class="form-group"><label class="form-label">Your Thoughts</label><textarea class="form-textarea" id="f-thoughts" placeholder="What did you think?"></textarea></div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-      <button class="btn-save" onclick="saveEntry()">Save</button>
+<dialog id="edit-sheet" aria-labelledby="edit-h"><form class="sheet" id="edit-form" novalidate>
+  <div class="sheet-head"><h2 id="edit-h"></h2><button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label class="field" style="margin-top:0">Title<input id="f-title" autocomplete="off"/></label>
+  <h3>Status</h3><div class="chips" id="f-status" role="radiogroup" aria-label="Status"></div>
+  <h3>Rating</h3><div id="f-rating"></div>
+  <div id="avn-fields">
+    <div class="two">
+      <label class="field">Developer<input id="avn-dev" autocomplete="off"/></label>
+      <label class="field">Version played<input id="avn-version" autocomplete="off"/></label>
+      <label class="field">Platform<select id="avn-platform"><option>Itch.io</option><option>Patreon</option><option>Steam</option><option>F95Zone</option><option>Other</option></select></label>
+      <label class="field">Steam<select id="avn-steam"><option>Not on Steam</option><option>On Steam</option><option value="Wishlist">On wishlist</option></select></label>
     </div>
   </div>
-</div>
+  <label class="field">Your thoughts<textarea id="f-thoughts"></textarea></label>
+  <div id="tag-fields"><h3>Genre</h3><div class="chips" id="f-genres"></div><h3>Franchise</h3><div class="chips" id="f-franchises"></div></div>
+  <div class="foot"><button type="button" class="btn" data-close>Cancel</button><button class="btn gold" id="save-btn">Save</button></div>
+</form></dialog>
 
-<!-- AVN MODAL -->
-<div class="modal-overlay" id="avn-modal-overlay">
-  <div class="modal" style="max-width:480px;">
-    <p class="modal-title" style="color:#c084fc;" id="avn-modal-title">Add AVN</p>
-    <input type="hidden" id="avn-edit-id"/>
-    <div class="form-group"><label class="form-label">Title</label><input class="form-input" id="avn-title" type="text" placeholder="AVN title..."/></div>
-    <div class="form-group"><label class="form-label">Developer</label><input class="form-input" id="avn-dev" type="text" placeholder="e.g. DPC, Lewdlab..."/></div>
-    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-      <div class="form-group">
-        <label class="form-label">Status</label>
-        <select class="form-select" id="avn-status">
-          <option value="playing">Playing</option>
-          <option value="pauseddev">Paused — In Dev</option>
-          <option value="completed">Completed</option>
-          <option value="onhold">On Hold</option>
-          <option value="dropped">Dropped</option>
-          <option value="planned">Plan to Play</option>
-          <option value="backlog">Backlog</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Platform</label>
-        <select class="form-select" id="avn-platform">
-          <option value="Itch.io">Itch.io</option>
-          <option value="Patreon">Patreon</option>
-          <option value="Steam">Steam</option>
-          <option value="F95Zone">F95Zone</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-      <div class="form-group">
-        <label class="form-label">Version Played</label>
-        <input class="form-input" id="avn-version" type="text" placeholder="e.g. v0.12.1"/>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Steam Status</label>
-        <select class="form-select" id="avn-steam">
-          <option value="Not on Steam">Not on Steam</option>
-          <option value="On Steam">On Steam</option>
-          <option value="Wishlist">On Wishlist</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Rating</label>
-      <div class="rating-input" id="avn-rating-input">
-        <span class="avn-rating-star" data-v="1">★</span>
-        <span class="avn-rating-star" data-v="2">★</span>
-        <span class="avn-rating-star" data-v="3">★</span>
-        <span class="avn-rating-star" data-v="4">★</span>
-        <span class="avn-rating-star" data-v="5">★</span>
-      </div>
-    </div>
-    <div class="form-group"><label class="form-label">Thoughts / Notes</label><textarea class="form-textarea" id="avn-thoughts" placeholder="What do you think of it? Story, art, etc..."></textarea></div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeAvnModal()">Cancel</button>
-      <button class="btn-save" style="background:rgba(168,85,247,.15);border-color:#a855f7;color:#c084fc;" onclick="saveAvnEntry()">Save</button>
-    </div>
-  </div>
-</div>
+<dialog id="poster-sheet" aria-labelledby="pp-h"><div class="sheet">
+  <div class="sheet-head"><h2 id="pp-h">Change poster</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <form id="pp-find" class="pp-row"><input class="search" id="pp-search" type="search" aria-label="Search for a poster" enterkeyhint="search"/><button class="btn gold">Search</button></form>
+  <div class="pp-grid" id="pp-results"></div>
+  <form id="pp-paste"><h3>Or paste a picture link</h3><div class="pp-row"><input class="search" id="pp-link" type="url" inputmode="url" placeholder="https://" aria-label="Picture link"/><button class="btn">Use it</button></div></form>
+  <div class="acts"><button class="btn" id="pp-drawn">Use the drawn poster</button></div>
+</div></dialog>
+
+<dialog id="pin-sheet" aria-labelledby="pin-title"><div class="sheet">
+  <div class="sheet-head"><h2 id="pin-title"></h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pin" id="pin-dots"><span></span><span></span><span></span><span></span></div>
+  <div class="pad" id="pin-pad"></div>
+  <p id="pin-error" role="alert"></p>
+</div></dialog>
 
 <script>
 var SB_URL = 'https://oludgjpyrennjfkizmas.supabase.co';
 var SB_KEY = 'sb_publishable_iPOfDAFeSbuFD95Ibnr05w_U9fQHHvJ';
 
-function sbFetch(path, opts){
-  return fetch(SB_URL+path, Object.assign({
-    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'}
-  }, opts));
+
+// ============================================================
+// LOGIN (this same block is in Vault, Food, Travel and Health)
+// The four apps share one browser session, so signing in to one signs in to all.
+// Your password is sent to Supabase once and never stored; only the session is kept.
+// ============================================================
+var AUTH_KEY='ap-session', authMem=null, authWaiting=[];
+
+function authRead(){
+  if(authMem)return authMem;
+  try{return JSON.parse(localStorage.getItem(AUTH_KEY));}catch(e){return null;}
 }
-
-var data={movies:[],series:[],anime:[],games:[],avn:[]};
-var currentTab='movies';
-var currentFilter={movies:'all',series:'all',anime:'all',games:'all',avn:'all'};
-var currentSort={movies:'added',series:'added',anime:'added',games:'added'};
-var currentSearch={movies:'',series:'',anime:'',games:''};
-var currentTagFilter={movies:'',series:'',anime:'',games:''};
-var editRating=0;
-var editingId=null;
-var avnUnlocked=false;
-var avnRating=0;
-var avnEditingId=null;
-var selectedTags=[];
-
-var GENRE_TAGS=['Action','Adventure','Comedy','Drama','Horror','Romance','Sci-Fi','Fantasy','Thriller','Mystery','Supernatural','Psychological','Slice of Life','Sports','Historical','Crime','Animation','Documentary'];
-var FRANCHISE_TAGS=['Marvel','DC','Star Wars','Disney','Pixar','Studio Ghibli','Shonen Jump','Dragon Ball','One Piece','Naruto','Attack on Titan','Pokemon','Nintendo','PlayStation','Xbox','FromSoftware'];
-
-var STATUSES={
-  movies:[{k:'watching',l:'Watching'},{k:'completed',l:'Completed'},{k:'dropped',l:'Dropped'},{k:'planned',l:'Plan to Watch'}],
-  series:[{k:'watching',l:'Watching'},{k:'onhold',l:'On Hold'},{k:'completed',l:'Completed'},{k:'dropped',l:'Dropped'},{k:'planned',l:'Plan to Watch'}],
-  anime:[{k:'watching',l:'Watching'},{k:'onhold',l:'On Hold'},{k:'completed',l:'Completed'},{k:'dropped',l:'Dropped'},{k:'planned',l:'Plan to Watch'}],
-  games:[{k:'playing',l:'Playing'},{k:'backlog',l:'Backlog'},{k:'onhold',l:'On Hold'},{k:'completed',l:'Completed'},{k:'dropped',l:'Dropped'},{k:'planned',l:'Plan to Play'}],
-  avn:[{k:'playing',l:'Playing'},{k:'pauseddev',l:'Paused — In Dev'},{k:'completed',l:'Completed'},{k:'onhold',l:'On Hold'},{k:'dropped',l:'Dropped'},{k:'planned',l:'Plan to Play'},{k:'backlog',l:'Backlog'}]
-};
-var ALL_STATUS_LABELS={watching:'Watching',playing:'Playing',onhold:'On Hold',backlog:'Backlog',completed:'Completed',dropped:'Dropped',planned:'Planned',pauseddev:'Paused — In Dev'};
-var tabIcons={movies:'🎬',series:'📺',anime:'⛩️',games:'🎮',avn:'🔞'};
-
-function setSyncStatus(state,msg){
-  var dot=document.getElementById('sync-dot');
-  var lbl=document.getElementById('sync-label');
-  dot.className='sync-dot '+state;
-  lbl.textContent=msg;
+function authWrite(s){
+  authMem=null;
+  try{if(s)localStorage.setItem(AUTH_KEY,JSON.stringify(s));else localStorage.removeItem(AUTH_KEY);}
+  catch(e){authMem=s;} // storage full or blocked: stay signed in until the app closes
 }
+async function authCall(grant,body){
+  var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},20000);
+  try{
+    var res=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',signal:ctl.signal,
+      headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    var j=await res.json().catch(function(){return {};});
+    if(!res.ok||!j.access_token){
+      var err=new Error(j.msg||j.error_description||j.message||('HTTP '+res.status));
+      err.status=res.status; err.code=j.error_code||j.error||''; throw err;
+    }
+    var s={access:j.access_token,refresh:j.refresh_token,until:Date.now()+(j.expires_in||3600)*1000};
+    authWrite(s); return s;
+  }finally{clearTimeout(timer);}
+}
+// Gives back a valid access token. Waits for the login form if nobody is signed in.
+async function authToken(rejected){
+  var s=authRead();
+  if(!s){await authAsk();return authRead().access;}
+  if(s.access!==rejected&&s.until-Date.now()>60000)return s.access;
+  var renew=async function(){
+    var now=authRead(); // another open app may have renewed it while we waited
+    if(!now)return null;
+    if(now.access!==rejected&&now.until-Date.now()>60000)return now;
+    try{return await authCall('refresh_token',{refresh_token:now.refresh});}
+    catch(e){
+      if(e.status===400||e.status===401||e.status===403){authWrite(null);return null;} // session ended
+      throw e;
+    }
+  };
+  s=navigator.locks?await navigator.locks.request('ap-auth',renew):await renew();
+  if(s)return s.access;
+  await authAsk(); return authRead().access;
+}
+function authAsk(){
+  return new Promise(function(done){
+    if(authRead()){done();return;}
+    authWaiting.push(done);
+    authShow();
+  });
+}
+function authDone(){
+  var box=document.getElementById('ap-login'); if(box)box.remove();
+  document.documentElement.style.overflow='';
+  authWaiting.splice(0).forEach(function(f){f();});
+}
+function authShow(){
+  if(document.getElementById('ap-login'))return;
+  var box=document.createElement('div'); box.id='ap-login';
+  box.innerHTML='<style>'
+    +'#ap-login{position:fixed;inset:0;z-index:2000;overflow:auto;display:grid;place-items:center;padding:24px;background:#080706;color:#f0ead8;font-family:inherit}'
+    +'#ap-login form{width:100%;max-width:320px;display:grid;gap:14px}'
+    +'#ap-login h2{font-size:30px;font-weight:600;line-height:1.1;margin:0;color:#f0ead8}'
+    +'#ap-login p{font-size:15px;line-height:1.5;margin:0 0 8px;color:#b3aa92}'
+    +'#ap-login label{display:grid;gap:6px;font-size:14px;color:#b3aa92}'
+    +'#ap-login input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:6px;border:1px solid #4a4230;background:#14110d;color:#f0ead8}'
+    +'#ap-login button{font:inherit;font-size:16px;font-weight:500;padding:13px;border:0;border-radius:6px;background:#c9a84c;color:#080706;cursor:pointer}'
+    +'#ap-login button:disabled{opacity:.6}'
+    +'#ap-login :focus-visible{outline:2px solid #e8c97a;outline-offset:2px}'
+    +'#ap-login .err{color:#f0968c;min-height:1.5em;margin:0}'
+    +'</style><form><h2>Sign in</h2><p>One sign-in opens Vault, Food, Travel and Health on this device.</p>'
+    +'<label>Email<input type="email" name="email" autocomplete="username" autocapitalize="none" required></label>'
+    +'<label>Password<input type="password" name="password" autocomplete="current-password" required></label>'
+    +'<button>Sign in</button><p class="err" role="alert"></p></form>';
+  document.body.appendChild(box);
+  document.documentElement.style.overflow='hidden';
+  var form=box.querySelector('form'), btn=box.querySelector('button'), err=box.querySelector('.err');
+  form.onsubmit=async function(ev){
+    ev.preventDefault(); err.textContent=''; btn.disabled=true; btn.textContent='Signing in…';
+    try{
+      await authCall('password',{email:form.email.value.trim(),password:form.password.value});
+      form.password.value=''; authDone(); return;
+    }catch(e){
+      err.textContent=!e.status?'No connection. Check your internet and try again.'
+        :e.code==='email_not_confirmed'?'This account is not confirmed. In Supabase, open Authentication, Users, and confirm it.'
+        :e.status===429?'Too many tries. Wait a minute, then try again.'
+        :e.status===400?'That email or password is not right.'
+        :'Sign-in failed: '+e.message;
+    }
+    btn.disabled=false; btn.textContent='Sign in';
+  };
+}
+async function authSignOut(){
+  var s=authRead(); authWrite(null);
+  if(s)fetch(SB_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+s.access}}).catch(function(){});
+  authAsk().then(function(){location.reload();});
+}
+// Signing in or out in one app updates the others straight away.
+window.addEventListener('storage',function(e){
+  if(e.key!==AUTH_KEY)return;
+  if(authRead())authDone(); else authAsk();
+});
+// Every database call goes through here, signed in as you.
+async function authFetch(path,opts,ms){
+  opts=opts||{};
+  var send=async function(token){
+    var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},ms||20000);
+    try{
+      return await fetch(SB_URL+path,Object.assign({},opts,{signal:ctl.signal,
+        headers:Object.assign({'Content-Type':'application/json','Prefer':'return=representation'},opts.headers||{},{'apikey':SB_KEY,'Authorization':'Bearer '+token})}));
+    }finally{clearTimeout(timer);}
+  };
+  var token=await authToken(), res=await send(token);
+  if(res.status===401)res=await send(await authToken(token)); // token no longer accepted: renew once
+  return res;
+}
+// ================= end of login block =================
 
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
 
-async function loadAll(){
-  setSyncStatus('loading','Loading...');
+// ============================================================
+// DATA SAFETY LAYER
+// 1. Every change is written to an outbox on this device first.
+// 2. The outbox is sent to Supabase; a change only leaves it once the database confirms.
+// 3. Anything that fails stays queued, survives a reload, and is retried.
+// ============================================================
+var CATS=['movies','series','anime','games','avn'];
+var LS_DATA='ahmads-vault', LS_SAVED='ahmads-vault-saved-at', LS_OUTBOX='ahmads-vault-outbox', LS_OLDCOPY='ahmads-vault-before-phase1';
+var memOutbox=null;      // only used if this device's storage is full or blocked
+var loading=false, flushing=null, retryTimer=null, retryDelay=5000;
+var cloudState='loading'; // loading | ok | offline | error | shrunk
+var cloudNote='', shrunkRows=null, lastFailure='';
+
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+
+function saveLocal(){
+  if(lsSet(LS_DATA,JSON.stringify(data)))lsSet(LS_SAVED,new Date().toISOString());
+}
+function readLocal(){
   try{
-    var res=await sbFetch('/rest/v1/vault?select=*&order=created_at.desc');
-    if(!res.ok) throw new Error();
-    var rows=await res.json();
-    data={movies:[],series:[],anime:[],games:[],avn:[]};
-    rows.forEach(function(r){
-      if(data[r.cat]!==undefined){
-        var entry={
-          id:r.id,title:r.title,status:r.status,
-          rating:r.rating||0,
-          thoughts:r.thoughts||'',
-          platinum:r.platinum||false,
-          favourite:r.favourite||false,
-          tags:r.tags?JSON.parse(r.tags):[],
-        };
-        if(r.cat==='avn'){
-          entry.developer=r.developer||'';
-          entry.version=r.version||'';
-          entry.platform=r.platform||'';
-          entry.steamStatus=r.steam_status||'Not on Steam';
-        }
-        data[r.cat].push(entry);
-      }
-    });
-    setSyncStatus('ok','Synced');
-    renderSection(currentTab);
-  }catch(e){
-    setSyncStatus('err','Offline — using local data');
-    try{var s=localStorage.getItem('ahmads-vault');if(s){data=JSON.parse(s);renderSection(currentTab);}}catch(ex){}
+    var d=JSON.parse(lsGet(LS_DATA)); if(!d||typeof d!=='object')return null;
+    var out={}; CATS.forEach(function(c){out[c]=Array.isArray(d[c])?d[c]:[];}); return out;
+  }catch(e){return null;}
+}
+function countAll(d){return CATS.reduce(function(n,c){return n+((d&&d[c])||[]).length;},0);}
+
+// ---- database row <-> app entry ----
+function parseTags(t){
+  if(Array.isArray(t))return t;
+  if(!t)return [];
+  try{var p=JSON.parse(t);return Array.isArray(p)?p:[];}catch(e){return [];}
+}
+function rowToEntry(r){
+  var e={id:r.id,title:r.title||'',status:r.status||'planned',rating:Number(r.rating)||0,thoughts:r.thoughts||'',
+    platinum:!!r.platinum,favourite:!!r.favourite,tags:parseTags(r.tags),createdAt:r.created_at||null,poster:r.poster||''};
+  if(r.cat==='avn'){e.developer=r.developer||'';e.version=r.version||'';e.platform=r.platform||'';e.steamStatus=r.steam_status||'Not on Steam';}
+  return e;
+}
+function entryToRow(e,cat){
+  var r={id:e.id,cat:cat,title:e.title,status:e.status,rating:e.rating||0,thoughts:e.thoughts||'',platinum:!!e.platinum,favourite:!!e.favourite,tags:JSON.stringify(e.tags||[])};
+  if(cat==='avn'){r.developer=e.developer||'';r.version=e.version||'';r.platform=e.platform||'';r.steam_status=e.steamStatus||'Not on Steam';}
+  if(e.createdAt)r.created_at=e.createdAt;
+  if(e.poster&&posterColumn)r.poster=e.poster;
+  return r;
+}
+function rowsToData(rows){
+  var d={movies:[],series:[],anime:[],games:[],avn:[]};
+  rows.forEach(function(r){if(d[r.cat]!==undefined)d[r.cat].push(rowToEntry(r));});
+  return d;
+}
+function dataToRows(d){
+  var out=[]; CATS.forEach(function(c){(d[c]||[]).forEach(function(e){out.push(entryToRow(e,c));});}); return out;
+}
+function findLocalRow(id){
+  for(var i=0;i<CATS.length;i++){
+    var e=(data[CATS[i]]||[]).find(function(x){return x.id===id;});
+    if(e)return entryToRow(e,CATS[i]);
   }
+  return null;
 }
 
-function switchTab(cat,btn){
-  currentTab=cat;
-  currentFilter={movies:'all',series:'all',anime:'all',games:'all',avn:'all'};
-  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
-  btn.classList.add('active');
-  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');s.innerHTML='';});
-  document.getElementById('sec-'+cat).classList.add('active');
-  var isAvn=cat==='avn'; var isInsights=cat==='insights';
-  document.getElementById('main-stats-bar').style.display=(isAvn||isInsights)?'none':'flex';
-  document.getElementById('avn-stats-bar').classList.toggle('visible',isAvn);
-  renderSection(cat);
+// ---- outbox ----
+function getOutbox(){
+  if(memOutbox)return memOutbox;
+  try{var q=JSON.parse(lsGet(LS_OUTBOX));return Array.isArray(q)?q:[];}catch(e){return [];}
+}
+function setOutbox(q){
+  var s=JSON.stringify(q);
+  if(lsSet(LS_OUTBOX,s)){memOutbox=null;return;}
+  // Storage full: unsent changes matter more than the offline copy, so make room.
+  lsDel(LS_DATA);
+  if(lsSet(LS_OUTBOX,s)){memOutbox=null;return;}
+  memOutbox=q;
+}
+// op: {op:'insert',id,row} | {op:'patch',id,fields} | {op:'delete',id}
+function enqueue(op){
+  var q=getOutbox().slice();
+  op.n=uid();
+  if(op.op==='delete'){
+    q=q.filter(function(x){return x.id!==op.id;});
+    q.push(op);
+  }else if(op.op==='patch'){
+    var prev=q.find(function(x){return x.id===op.id&&x.op!=='delete';});
+    if(prev){
+      Object.assign(prev.op==='insert'?prev.row:prev.fields,op.fields);
+      prev.n=op.n; // new number, so an answer to the older version can't clear this one
+    }else q.push(op);
+  }else q.push(op);
+  setOutbox(q);
+  retryDelay=5000;
+  updateSyncLabel();
+  flush();
+}
+function applyOutbox(rows){
+  var list=rows.slice();
+  getOutbox().forEach(function(o){
+    var i=list.findIndex(function(r){return r.id===o.id;});
+    if(o.op==='delete'){if(i>-1)list.splice(i,1);}
+    else if(o.op==='insert'){if(i>-1)list[i]=Object.assign({},list[i],o.row);else list.unshift(o.row);}
+    else if(o.op==='patch'&&i>-1)list[i]=Object.assign({},list[i],o.fields);
+  });
+  return list;
 }
 
-function setFilter(cat,status,el){
-  if(cat==='avn'){currentFilter.avn=status;el.closest('.filter-pills').querySelectorAll('.pill').forEach(function(p){p.classList.remove('active-filter');});el.classList.add('active-filter');renderAvnSection();return;}
-  currentFilter[cat]=status;
-  el.closest('.filter-pills').querySelectorAll('.pill').forEach(function(p){p.classList.remove('active-filter');});
-  el.classList.add('active-filter');
-  renderSection(cat);
+async function httpError(res){
+  var msg=''; try{msg=(await res.json()).message||'';}catch(e){}
+  var err=new Error(msg||('HTTP '+res.status)); err.status=res.status; return err;
 }
-
-function setSearch(cat,val){currentSearch[cat]=val;renderSection(cat);}
-function setSort(cat,val){currentSort[cat]=val;renderSection(cat);}
-function setTagFilter(cat,tag){currentTagFilter[cat]=tag;renderSection(cat);}
-function toggleSortMenu(cat){
-  var m=document.getElementById('sort-menu-'+cat);
-  if(m)m.classList.toggle('open');
+async function upsertRows(rows){
+  var res=await authFetch('/rest/v1/vault?on_conflict=id',{method:'POST',body:JSON.stringify(rows),headers:{'Prefer':'resolution=merge-duplicates,return=representation'}});
+  if(!res.ok)throw await httpError(res);
+  var back=await res.json();
+  if(!Array.isArray(back)||back.length!==rows.length)throw new Error('Database did not confirm the save');
 }
-document.addEventListener('click',function(e){
-  if(!e.target.closest('.sort-dropdown'))document.querySelectorAll('.sort-menu.open').forEach(function(m){m.classList.remove('open');});
-});
-
-// ---- PIN SYSTEM ----
-var pinBuffer='';
-var pinMode='';
-var pinFirst='';
-
-function handleLock(){
-  var stored=localStorage.getItem('avn-pin');
-  if(avnUnlocked){
-    avnUnlocked=false;
-    document.getElementById('avn-tab-btn').style.display='none';
-    document.getElementById('lock-btn').classList.remove('unlocked');
-    document.getElementById('lock-btn').textContent='🔒';
-    if(currentTab==='avn')switchTab('movies',document.querySelector('.tab-btn'));
+async function sendOp(o){
+  var res;
+  if(o.op==='insert')return upsertRows([o.row]);
+  if(o.op==='delete'){
+    res=await authFetch('/rest/v1/vault?id=eq.'+encodeURIComponent(o.id),{method:'DELETE'});
+    if(!res.ok)throw await httpError(res);
     return;
   }
-  if(!stored){pinMode='set';pinFirst='';pinBuffer='';document.getElementById('pin-title').textContent='Set Your PIN';document.getElementById('pin-subtitle').textContent='Choose a 4-digit PIN for the AVN section';}
-  else{pinMode='unlock';pinBuffer='';document.getElementById('pin-title').textContent='Enter PIN';document.getElementById('pin-subtitle').textContent='Enter your PIN to access AVN';}
-  document.getElementById('pin-error').textContent='';
-  updatePinDots();
-  document.getElementById('pin-overlay').classList.add('open');
+  res=await authFetch('/rest/v1/vault?id=eq.'+encodeURIComponent(o.id),{method:'PATCH',body:JSON.stringify(o.fields)});
+  if(!res.ok)throw await httpError(res);
+  var back=await res.json();
+  // Nothing matched: the entry isn't in the database. Put the whole entry back instead of losing the edit.
+  if(Array.isArray(back)&&!back.length){var row=findLocalRow(o.id);if(row)await upsertRows([row]);}
 }
-function pinInput(d){if(pinBuffer.length>=4)return;pinBuffer+=d;updatePinDots();if(pinBuffer.length===4)setTimeout(processPinSubmit,200);}
-function pinDel(){pinBuffer=pinBuffer.slice(0,-1);updatePinDots();}
-function updatePinDots(){for(var i=0;i<4;i++)document.getElementById('pd'+i).classList.toggle('filled',i<pinBuffer.length);}
-function processPinSubmit(){
-  var stored=localStorage.getItem('avn-pin');
-  if(pinMode==='unlock'){
-    if(pinBuffer===stored){avnUnlocked=true;document.getElementById('avn-tab-btn').style.display='flex';document.getElementById('lock-btn').classList.add('unlocked');document.getElementById('lock-btn').textContent='🔓';closePinModal();}
-    else{document.getElementById('pin-error').textContent='Incorrect PIN. Try again.';pinBuffer='';updatePinDots();}
-  }else if(pinMode==='set'){
-    pinFirst=pinBuffer;pinBuffer='';pinMode='confirm';
-    document.getElementById('pin-title').textContent='Confirm PIN';document.getElementById('pin-subtitle').textContent='Enter the same PIN again to confirm';document.getElementById('pin-error').textContent='';updatePinDots();
-  }else if(pinMode==='confirm'){
-    if(pinBuffer===pinFirst){localStorage.setItem('avn-pin',pinBuffer);avnUnlocked=true;document.getElementById('avn-tab-btn').style.display='flex';document.getElementById('lock-btn').classList.add('unlocked');document.getElementById('lock-btn').textContent='🔓';closePinModal();}
-    else{document.getElementById('pin-error').textContent='PINs do not match. Try again.';pinBuffer='';pinFirst='';pinMode='set';document.getElementById('pin-title').textContent='Set Your PIN';document.getElementById('pin-subtitle').textContent='Choose a 4-digit PIN for the AVN section';updatePinDots();}
-  }
-}
-function closePinModal(){pinBuffer='';updatePinDots();document.getElementById('pin-overlay').classList.remove('open');}
-
-// ---- RENDER SECTION ----
-function renderSection(cat){
-  if(cat==='avn'){renderAvnSection();return;}
-  if(cat==='insights'){renderInsights();return;}
-  var sec=document.getElementById('sec-'+cat);
-  var filter=currentFilter[cat];
-  var search=(currentSearch[cat]||'').toLowerCase();
-  var tagF=currentTagFilter[cat]||'';
-  var sort=currentSort[cat]||'added';
-  var entries=data[cat]||[];
-
-  var filtered=entries.filter(function(e){
-    if(filter!=='all'&&e.status!==filter)return false;
-    if(search&&e.title.toLowerCase().indexOf(search)===-1)return false;
-    if(tagF&&!(e.tags&&e.tags.indexOf(tagF)>-1))return false;
-    return true;
+function flush(){
+  if(loading)return Promise.resolve();
+  if(flushing)return flushing;
+  if(!getOutbox().length){updateSyncLabel();return Promise.resolve();}
+  flushing=doFlush().catch(function(){}).then(function(){
+    flushing=null;updateSyncLabel();
+    if((cloudState==='offline'||cloudState==='error')&&!getOutbox().length)loadAll(); // we are back: get the latest
   });
-
-  filtered=filtered.slice().sort(function(a,b){
-    if(sort==='az')return a.title.localeCompare(b.title);
-    if(sort==='za')return b.title.localeCompare(a.title);
-    if(sort==='high')return b.rating-a.rating;
-    if(sort==='low')return a.rating-b.rating;
-    if(sort==='fav')return (b.favourite?1:0)-(a.favourite?1:0);
-    return 0;
-  });
-
-  var sortLabels={added:'Recently Added',az:'A → Z',za:'Z → A',high:'Highest Rated',low:'Lowest Rated',fav:'Favourites First'};
-
-  var html='<div class="search-sort-row">';
-  html+='<input class="search-input" placeholder="🔍 Search '+cat+'..." value="'+esc(currentSearch[cat]||'')+'" oninput="setSearch(\''+cat+'\',this.value)"/>';
-  html+='<div class="sort-dropdown"><button class="sort-btn" onclick="toggleSortMenu(\''+cat+'\')">⇅ '+sortLabels[sort]+'</button>';
-  html+='<div class="sort-menu" id="sort-menu-'+cat+'">';
-  Object.keys(sortLabels).forEach(function(k){html+='<button class="sort-option'+(sort===k?' active':'')+'" onclick="setSort(\''+cat+'\',\''+k+'\')">'+sortLabels[k]+'</button>';});
-  html+='</div></div></div>';
-
-  html+='<div class="filter-row"><div class="filter-pills">';
-  html+=makePill('all','All',cat,filter);
-  STATUSES[cat].forEach(function(s){html+=makePill(s.k,s.l,cat,filter);});
-  html+='</div><button class="add-btn" onclick="openModal(\''+cat+'\',null)">+ Add</button></div>';
-
-  var allTags=[];
-  entries.forEach(function(e){if(e.tags)e.tags.forEach(function(t){if(allTags.indexOf(t)===-1)allTags.push(t);});});
-  if(allTags.length){
-    html+='<div class="filter-pills" style="margin-bottom:14px;gap:4px;">';
-    html+='<span class="tag'+(tagF===''?' tag-filter-active':'')+'" style="cursor:pointer;padding:3px 10px;" onclick="setTagFilter(\''+cat+'\',\'\')">All</span>';
-    allTags.forEach(function(t){
-      var isG=GENRE_TAGS.indexOf(t)>-1;
-      html+='<span class="tag '+(isG?'genre':'franchise')+(tagF===t?' tag-filter-active':'')+'" style="cursor:pointer;" onclick="setTagFilter(\''+cat+'\',\''+t.replace(/'/g,"\\'")+'\')" >'+esc(t)+'</span>';
-    });
-    html+='</div>';
-  }
-
-  html+='<div class="entries-grid">';
-  if(!filtered.length){
-    html+='<div class="empty-state"><div class="empty-icon">'+tabIcons[cat]+'</div><p>'+(search||tagF?'No results found':'Nothing here yet')+'</p></div>';
-  }else{
-    filtered.forEach(function(e){html+=renderCard(e,cat);});
-  }
-  html+='</div>';
-  sec.innerHTML=html;
-  updateStats();
+  updateSyncLabel();
+  return flushing;
 }
-
-function renderAvnSection(){
-  var sec=document.getElementById('sec-avn');
-  var filter=currentFilter['avn'];
-  var entries=data.avn||[];
-  var filtered=filter==='all'?entries:entries.filter(function(e){return e.status===filter;});
-
-  var html='<div class="filter-row"><div class="filter-pills">';
-  html+=makePill('all','All','avn',filter);
-  STATUSES.avn.forEach(function(s){html+=makePill(s.k,s.l,'avn',filter);});
-  html+='</div><button class="add-btn" style="border-color:#a855f7;color:#c084fc;background:rgba(168,85,247,.1);" onclick="openAvnModal(null)">+ Add AVN</button></div>';
-  html+='<div class="entries-grid">';
-  if(!filtered.length){
-    html+='<div class="empty-state"><div class="empty-icon">🔞</div><p>No AVNs logged yet</p></div>';
-  }else{
-    filtered.forEach(function(e){
-      var stars='';
-      for(var i=1;i<=5;i++) stars+='<span class="star'+(i<=e.rating?' filled':'')+'" onclick="quickRateAvn(\''+e.id+'\','+i+')">★</span>';
-      var label=ALL_STATUS_LABELS[e.status]||e.status;
-      html+='<div class="entry-card '+e.status+'" style="border-color:rgba(168,85,247,.15);">';
-      html+='<div class="card-top"><div class="card-title" style="color:#e8d5ff;">'+esc(e.title)+'</div>';
-      html+='<div class="card-actions"><button class="card-act-btn" onclick="openAvnModal(\''+e.id+'\')" style="border-color:rgba(168,85,247,.2);">✎</button>';
-      html+='<button class="card-act-btn del" onclick="deleteAvnEntry(\''+e.id+'\')">✕</button></div></div>';
-      html+='<div class="card-meta" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">';
-      html+='<span class="status-badge '+e.status+'"><span class="status-dot"></span>'+label+'</span>';
-      if(e.platform) html+='<span class="avn-badge">'+esc(e.platform)+'</span>';
-      if(e.steamStatus&&e.steamStatus!=='Not on Steam') html+='<span class="avn-badge" style="color:#4ade80;border-color:rgba(74,222,128,.3);">'+esc(e.steamStatus)+'</span>';
-      html+='</div>';
-      if(e.developer) html+='<div style="font-size:11px;color:var(--text2);margin-bottom:6px;">👨‍💻 '+esc(e.developer)+'</div>';
-      if(e.version) html+='<div style="font-size:11px;color:#c084fc;margin-bottom:8px;font-family:monospace;">'+esc(e.version)+'</div>';
-      html+='<div class="card-rating">'+stars+'</div>';
-      if(e.thoughts) html+='<div class="card-thoughts">'+esc(e.thoughts)+'</div>';
-      html+='</div>';
-    });
-  }
-  html+='</div>';
-  sec.innerHTML=html;
-  updateAvnStats();
-}
-
-function updateAvnStats(){
-  var e=data.avn||[];
-  document.getElementById('avn-st-total').textContent=e.length;
-  document.getElementById('avn-st-playing').textContent=e.filter(function(x){return x.status==='playing';}).length;
-  document.getElementById('avn-st-completed').textContent=e.filter(function(x){return x.status==='completed';}).length;
-  document.getElementById('avn-st-dev').textContent=e.filter(function(x){return x.status==='pauseddev';}).length;
-  document.getElementById('avn-st-planned').textContent=e.filter(function(x){return x.status==='planned'||x.status==='backlog';}).length;
-}
-
-// ---- AVN MODAL ----
-function openAvnModal(id){
-  avnEditingId=id; avnRating=0;
-  document.getElementById('avn-edit-id').value=id||'';
-  document.getElementById('avn-modal-title').textContent=id?'Edit AVN':'Add AVN';
-  if(id){
-    var e=data.avn.find(function(x){return x.id===id;});
-    if(e){
-      document.getElementById('avn-title').value=e.title;
-      document.getElementById('avn-dev').value=e.developer||'';
-      document.getElementById('avn-status').value=e.status;
-      document.getElementById('avn-platform').value=e.platform||'Itch.io';
-      document.getElementById('avn-version').value=e.version||'';
-      document.getElementById('avn-steam').value=e.steamStatus||'Not on Steam';
-      document.getElementById('avn-thoughts').value=e.thoughts||'';
-      avnRating=e.rating||0;
+async function doFlush(){
+  clearTimeout(retryTimer);
+  var tried={}, failed=false;
+  while(true){
+    var o=getOutbox().find(function(x){return !tried[x.n];});
+    if(!o)break;
+    tried[o.n]=true;
+    try{
+      await sendOp(o);
+      setOutbox(getOutbox().filter(function(x){return x.n!==o.n;}));
+    }catch(err){
+      failed=true;
+      lastFailure=err.status?err.message:'';
+      if(!err.status)break; // no connection: stop here and try again later
     }
-  }else{
-    ['avn-title','avn-dev','avn-version','avn-thoughts'].forEach(function(i){document.getElementById(i).value='';});
-    document.getElementById('avn-status').value='playing';
-    document.getElementById('avn-platform').value='Itch.io';
-    document.getElementById('avn-steam').value='Not on Steam';
   }
-  updateAvnRatingStars(avnRating);
-  document.getElementById('avn-modal-overlay').classList.add('open');
-  setTimeout(function(){document.getElementById('avn-title').focus();},100);
+  if(!failed){lastFailure='';retryDelay=5000;return;}
+  showSaveError();
+  retryTimer=setTimeout(flush,retryDelay);
+  retryDelay=Math.min(retryDelay*2,300000);
 }
+window.addEventListener('online',function(){retryDelay=5000;if(cloudState==='ok')flush();else loadAll();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&getOutbox().length)flush();});
 
-function closeAvnModal(){
-  document.getElementById('avn-modal-overlay').classList.remove('open');
-  avnEditingId=null;
-}
-document.getElementById('avn-modal-overlay').addEventListener('click',function(e){if(e.target===this)closeAvnModal();});
-
-document.querySelectorAll('.avn-rating-star').forEach(function(star){
-  star.addEventListener('click',function(){avnRating=parseInt(this.getAttribute('data-v'));updateAvnRatingStars(avnRating);});
-  star.addEventListener('mouseover',function(){updateAvnRatingStars(parseInt(this.getAttribute('data-v')));});
-});
-document.getElementById('avn-rating-input').addEventListener('mouseleave',function(){updateAvnRatingStars(avnRating);});
-function updateAvnRatingStars(val){
-  document.querySelectorAll('.avn-rating-star').forEach(function(s){
-    s.classList.toggle('filled',parseInt(s.getAttribute('data-v'))<=val);
-    s.style.color=parseInt(s.getAttribute('data-v'))<=val?'var(--gold)':'var(--text3)';
-  });
-}
-
-function saveAvnEntry(){
-  var title=document.getElementById('avn-title').value.trim();
-  if(!title){document.getElementById('avn-title').focus();return;}
-  var id=avnEditingId||uid();
-  var entry={
-    id:id, title:title,
-    developer:document.getElementById('avn-dev').value.trim(),
-    status:document.getElementById('avn-status').value,
-    platform:document.getElementById('avn-platform').value,
-    version:document.getElementById('avn-version').value.trim(),
-    steamStatus:document.getElementById('avn-steam').value,
-    rating:avnRating,
-    thoughts:document.getElementById('avn-thoughts').value.trim()
-  };
-  if(avnEditingId){
-    var idx=data.avn.findIndex(function(x){return x.id===avnEditingId;});
-    if(idx>-1)data.avn[idx]=entry;
-    sbFetch('/rest/v1/vault?id=eq.'+avnEditingId,{method:'PATCH',body:JSON.stringify({title:entry.title,status:entry.status,rating:entry.rating,thoughts:entry.thoughts,developer:entry.developer,version:entry.version,platform:entry.platform,steam_status:entry.steamStatus})}).catch(function(){});
-  }else{
-    data.avn.unshift(entry);
-    sbFetch('/rest/v1/vault',{method:'POST',body:JSON.stringify({id:entry.id,cat:'avn',title:entry.title,status:entry.status,rating:entry.rating,thoughts:entry.thoughts,developer:entry.developer,version:entry.version,platform:entry.platform,steam_status:entry.steamStatus,platinum:false})}).catch(function(){});
-  }
-  localStorage.setItem('ahmads-vault',JSON.stringify(data));
-  closeAvnModal();renderAvnSection();
-}
-
-function deleteAvnEntry(id){
-  if(!confirm('Remove this AVN entry?'))return;
-  data.avn=data.avn.filter(function(x){return x.id!==id;});
-  localStorage.setItem('ahmads-vault',JSON.stringify(data));
-  sbFetch('/rest/v1/vault?id=eq.'+id,{method:'DELETE'}).catch(function(){});
-  renderAvnSection();
-}
-
-function quickRateAvn(id,r){
-  var e=data.avn.find(function(x){return x.id===id;});
-  if(!e)return;
-  e.rating=r;
-  localStorage.setItem('ahmads-vault',JSON.stringify(data));
-  sbFetch('/rest/v1/vault?id=eq.'+id,{method:'PATCH',body:JSON.stringify({rating:r})}).catch(function(){});
-  renderAvnSection();
-}
-
-function setFilter(cat,status,el){
-  if(cat==='avn'){currentFilter.avn=status;el.closest('.filter-pills').querySelectorAll('.pill').forEach(function(p){p.classList.remove('active-filter');});el.classList.add('active-filter');renderAvnSection();return;}
-  currentFilter[cat]=status;
-  el.closest('.filter-pills').querySelectorAll('.pill').forEach(function(p){p.classList.remove('active-filter');});
-  el.classList.add('active-filter');
-  renderSection(cat);
-}
-
-function makePill(k,l,cat,active){
-  var cls='pill '+(k==='all'?'all':k)+(active===k?' active-filter':'');
-  return '<span class="'+cls+'" onclick="setFilter(\''+cat+'\',\''+k+'\',this)">'+l+'</span>';
-}
-
-function renderHalfStars(rating,cat,id){
-  var html='';
-  for(var i=1;i<=5;i++){
-    var full=rating>=i; var half=!full&&rating>=(i-0.5);
-    html+='<span class="star-wrap" onmousemove="hoverStar(event,\''+cat+'\',\''+id+'\','+i+')" onmouseleave="restoreStars(\''+cat+'\',\''+id+'\')" onclick="clickStar(event,\''+cat+'\',\''+id+'\','+i+')">';
-    html+='<span class="star-bg">★</span>';
-    if(full||half) html+='<span class="star-fill '+(half?'half':'full')+'">★</span>';
-    html+='</span>';
-  }
-  return html;
-}
-function hoverStar(event,cat,id,i){
-  var rect=event.currentTarget.getBoundingClientRect();
-  var val=(event.clientX-rect.left<rect.width/2)?i-0.5:i;
-  var card=event.currentTarget.closest('.entry-card');if(!card)return;
-  card.querySelectorAll('.star-wrap').forEach(function(s,idx){
-    var starVal=idx+1; var fill=s.querySelector('.star-fill');
-    if(val>=starVal){if(!fill){fill=document.createElement('span');s.appendChild(fill);}fill.className='star-fill full';}
-    else if(val>=starVal-0.5){if(!fill){fill=document.createElement('span');s.appendChild(fill);}fill.className='star-fill half';}
-    else{if(fill)fill.className='star-fill';}
-  });
-}
-function restoreStars(cat,id){renderSection(cat);}
-function clickStar(event,cat,id,i){
-  var rect=event.currentTarget.getBoundingClientRect();
-  var val=(event.clientX-rect.left<rect.width/2)?i-0.5:i;
-  quickRate(cat,id,val);
-}
-
-// HALF STAR IN MODAL
-function buildModalStars(val){
-  var ri=document.getElementById('rating-input');if(!ri)return;
-  ri.innerHTML='';
-  for(var i=1;i<=5;i++){
-    (function(idx){
-      var wrap=document.createElement('span');wrap.className='star-wrap';wrap.style.fontSize='22px';
-      var bg=document.createElement('span');bg.className='star-bg';bg.textContent='★';
-      wrap.appendChild(bg);
-      var full=val>=idx; var half=!full&&val>=idx-0.5;
-      if(full||half){var fill=document.createElement('span');fill.className='star-fill '+(half?'half':'full');fill.textContent='★';fill.style.fontSize='22px';wrap.appendChild(fill);}
-      wrap.onmousemove=function(e){
-        var r=wrap.getBoundingClientRect(); var hv=(e.clientX-r.left<r.width/2)?idx-0.5:idx;
-        previewModalStars(hv);
-      };
-      wrap.onmouseleave=function(){previewModalStars(editRating);};
-      wrap.onclick=function(e){
-        var r=wrap.getBoundingClientRect(); editRating=(e.clientX-r.left<r.width/2)?idx-0.5:idx;
-        buildModalStars(editRating);
-        var rd=document.getElementById('rating-display');if(rd)rd.textContent=editRating;
-      };
-      ri.appendChild(wrap);
-    })(i);
-  }
-  var rd=document.getElementById('rating-display');if(rd)rd.textContent=val||0;
-}
-function previewModalStars(val){
-  var ri=document.getElementById('rating-input');if(!ri)return;
-  ri.querySelectorAll('.star-wrap').forEach(function(wrap,idx){
-    var starVal=idx+1; var fill=wrap.querySelector('.star-fill');
-    if(val>=starVal){if(!fill){fill=document.createElement('span');fill.className='star-fill full';fill.textContent='★';fill.style.fontSize='22px';wrap.appendChild(fill);}fill.className='star-fill full';}
-    else if(val>=starVal-0.5){if(!fill){fill=document.createElement('span');fill.className='star-fill half';fill.textContent='★';fill.style.fontSize='22px';wrap.appendChild(fill);}fill.className='star-fill half';}
-    else{if(fill)fill.className='star-fill';}
-  });
-}
-
-function buildTagGrids(selectedTagsArr){
-  var gg=document.getElementById('genre-tag-grid');
-  var fg=document.getElementById('franchise-tag-grid');
-  if(!gg||!fg)return;
-  gg.innerHTML=''; fg.innerHTML='';
-  GENRE_TAGS.forEach(function(t){
-    var btn=document.createElement('button');btn.className='tag-option genre'+(selectedTagsArr.indexOf(t)>-1?' selected':'');
-    btn.textContent=t;btn.type='button';
-    btn.onclick=function(){this.classList.toggle('selected');};
-    gg.appendChild(btn);
-  });
-  FRANCHISE_TAGS.forEach(function(t){
-    var btn=document.createElement('button');btn.className='tag-option franchise'+(selectedTagsArr.indexOf(t)>-1?' selected':'');
-    btn.textContent=t;btn.type='button';
-    btn.onclick=function(){this.classList.toggle('selected');};
-    fg.appendChild(btn);
-  });
-}
-
-function getSelectedTags(){
-  var tags=[];
-  document.querySelectorAll('#genre-tag-grid .tag-option.selected, #franchise-tag-grid .tag-option.selected').forEach(function(b){tags.push(b.textContent);});
-  return tags;
-}
-
-function renderCard(e,cat){
-  var label=ALL_STATUS_LABELS[e.status]||e.status;
-  var isPlatinum=e.platinum&&cat==='games';
-  var tags=e.tags||[];
-  return '<div class="entry-card '+e.status+(isPlatinum?' platinumed':'')+(e.favourite?' favourited':'')+'">'
-    +'<div class="card-top">'
-      +'<div class="card-title">'+esc(e.title)+'</div>'
-      +'<div class="card-actions">'
-        +'<button class="fav-btn" onclick="toggleFavourite(\''+cat+'\',\''+e.id+'\')">'+(e.favourite?'❤️':'🤍')+'</button>'
-        +'<button class="card-act-btn" onclick="openModal(\''+cat+'\',\''+e.id+'\')" title="Edit">✎</button>'
-        +'<button class="card-act-btn del" onclick="deleteEntry(\''+cat+'\',\''+e.id+'\')" title="Delete">✕</button>'
-      +'</div>'
-    +'</div>'
-    +'<div class="card-meta" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">'
-      +'<span class="status-badge '+e.status+'"><span class="status-dot"></span>'+label+'</span>'
-      +(isPlatinum?'<span class="platinum-badge">🏆 Platinum</span>':'')
-    +'</div>'
-    +(tags.length?'<div class="card-tags">'+tags.map(function(t){return'<span class="tag '+(GENRE_TAGS.indexOf(t)>-1?'genre':'franchise')+'">'+esc(t)+'</span>';}).join('')+'</div>':'')
-    +'<div class="card-rating" style="margin-bottom:8px;align-items:center;">'+renderHalfStars(e.rating,cat,e.id)+(e.rating>0?'<span style="font-size:11px;color:var(--gold2);margin-left:5px;">'+e.rating+'</span>':'')+'</div>'
-    +(cat==='games'&&e.status==='completed'?'<button class="platinum-btn'+(isPlatinum?' active':'')+'" onclick="togglePlatinum(\''+e.id+'\')" style="margin-bottom:8px;">'+(isPlatinum?'🏆 Platinumed':'🏆 Mark Platinum')+'</button>':'')
-    +(e.thoughts?'<div class="card-thoughts">'+esc(e.thoughts)+'</div>':'')
-  +'</div>';
-}
-
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-
-function buildStatusSelect(cat,selected){
-  var sel=document.getElementById('f-status');sel.innerHTML='';
-  STATUSES[cat].forEach(function(s){var o=document.createElement('option');o.value=s.k;o.textContent=s.l;if(s.k===selected)o.selected=true;sel.appendChild(o);});
-}
-
-function openModal(cat,id){
-  editingId=id;
-  document.getElementById('edit-cat').value=cat;
-  document.getElementById('modal-title').textContent=id?'Edit Entry':'Add to '+cat.charAt(0).toUpperCase()+cat.slice(1);
-  var tags=[];
-  if(id){
-    var entry=data[cat].find(function(e){return e.id===id;});
-    document.getElementById('f-title').value=entry.title;
-    document.getElementById('f-thoughts').value=entry.thoughts||'';
-    editRating=entry.rating||0;
-    tags=entry.tags||[];
-    buildStatusSelect(cat,entry.status);
-  }else{
-    document.getElementById('f-title').value='';
-    document.getElementById('f-thoughts').value='';
-    editRating=0;
-    buildStatusSelect(cat,STATUSES[cat][0].k);
-  }
-  buildModalStars(editRating);
-  buildTagGrids(tags);
-  document.getElementById('modal-overlay').classList.add('open');
-  setTimeout(function(){document.getElementById('f-title').focus();},100);
-}
-
-function closeModal(){document.getElementById('modal-overlay').classList.remove('open');editingId=null;}
-document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
-
-function toggleFavourite(cat,id){
-  var e=data[cat].find(function(x){return x.id===id;});
-  if(!e)return;
-  e.favourite=!e.favourite;
-  localStorage.setItem('ahmads-vault',JSON.stringify(data));
-  sbFetch('/rest/v1/vault?id=eq.'+id,{method:'PATCH',body:JSON.stringify({favourite:e.favourite})}).catch(function(){});
-  renderSection(cat);
-}
-
-function saveEntry(){
-  var cat=document.getElementById('edit-cat').value;
-  var title=document.getElementById('f-title').value.trim();
-  if(!title){document.getElementById('f-title').focus();return;}
-  var existing=editingId?data[cat].find(function(e){return e.id===editingId;}):null;
-  var tags=getSelectedTags();
-  var entry={
-    id:editingId||uid(),cat:cat,title:title,
-    status:document.getElementById('f-status').value,
-    rating:editRating,
-    thoughts:document.getElementById('f-thoughts').value.trim(),
-    platinum:existing?existing.platinum||false:false,
-    favourite:existing?existing.favourite||false:false,
-    tags:tags
-  };
-  if(editingId){
-    var idx=data[cat].findIndex(function(e){return e.id===editingId;});
-    if(idx>-1)data[cat][idx]=entry;
-    sbFetch('/rest/v1/vault?id=eq.'+editingId,{method:'PATCH',body:JSON.stringify({title:entry.title,status:entry.status,rating:entry.rating,thoughts:entry.thoughts,platinum:entry.platinum,favourite:entry.favourite,tags:JSON.stringify(tags)})})
-      .then(function(res){if(!res.ok)showSaveError();})
-      .catch(function(){showSaveError();});
-  }else{
-    data[cat].unshift(entry);
-    sbFetch('/rest/v1/vault',{method:'POST',body:JSON.stringify({id:entry.id,cat:entry.cat,title:entry.title,status:entry.status,rating:entry.rating,thoughts:entry.thoughts,platinum:entry.platinum,favourite:entry.favourite,tags:JSON.stringify(tags)})})
-      .then(function(res){if(!res.ok)showSaveError();})
-      .catch(function(){showSaveError();});
-  }
-  localStorage.setItem('ahmads-vault',JSON.stringify(data));
+function updateSyncLabel(){
+  var n=getOutbox().length, c=n+' change'+(n===1?'':'s');
+  if(loading){setSyncStatus('loading','Loading...');return;}
+  if(flushing&&n){setSyncStatus('loading','Saving...');return;}
+  if(cloudState==='shrunk'){setSyncStatus('err',cloudNote);return;}
+  if(n){setSyncStatus('err',c+' not synced — tap to retry');return;}
+  if(cloudState!=='ok'){setSyncStatus('err',cloudNote);return;}
   setSyncStatus('ok','Synced');
-  closeModal();renderSection(cat);
 }
-function showSaveError(){
-  setSyncStatus('err','Save failed — not synced');
-  var t=document.createElement('div');
-  t.textContent='⚠ Save failed to sync — check connection or data format';
-  t.style.cssText='position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#c94c4c;color:#fff;font-size:13px;font-weight:600;padding:10px 22px;border-radius:30px;z-index:999;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);';
-  document.body.appendChild(t);
-  setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(function(){t.remove();},400);},3200);
-}
-
-function deleteEntry(cat,id){
-  if(!confirm('Remove this entry? This cannot be undone.'))return;
-  data[cat]=data[cat].filter(function(e){return e.id!==id;});
-  localStorage.setItem('ahmads-vault',JSON.stringify(data));
-  sbFetch('/rest/v1/vault?id=eq.'+id,{method:'DELETE'}).catch(function(){});
-  renderSection(cat);
-}
-
-function quickRate(cat,id,r){
-  var e=data[cat].find(function(x){return x.id===id;});
-  if(!e)return;
-  e.rating=r;
-  localStorage.setItem('ahmads-vault',JSON.stringify(data));
-  sbFetch('/rest/v1/vault?id=eq.'+id,{method:'PATCH',body:JSON.stringify({rating:r})}).catch(function(){});
-  renderSection(cat);
-}
-
-function updateStats(){
-  var entries=data[currentTab]||[];
-  var isGames=currentTab==='games';
-  var isMovies=currentTab==='movies';
-
-  document.getElementById('st-total').textContent=entries.length;
-  document.getElementById('st-inprogress').textContent=entries.filter(function(e){return e.status==='watching'||e.status==='playing';}).length;
-  document.getElementById('st-completed').textContent=entries.filter(function(e){return e.status==='completed';}).length;
-  document.getElementById('st-onhold').textContent=entries.filter(function(e){return e.status==='onhold';}).length;
-  document.getElementById('st-backlog').textContent=entries.filter(function(e){return e.status==='backlog'||e.status==='planned';}).length;
-  document.getElementById('st-dropped').textContent=entries.filter(function(e){return e.status==='dropped';}).length;
-
-  document.getElementById('lbl-inprogress').textContent=isGames?'Playing':'Watching';
-  document.getElementById('lbl-backlog').textContent=isGames?'Backlog / Planned':'Planned';
-  document.getElementById('lbl-onhold').textContent='On Hold';
-
-  // hide On Hold slot for movies since it doesn't exist there
-  var onholdItem=document.getElementById('st-onhold').parentElement;
-  onholdItem.style.display=isMovies?'none':'block';
-}
-
-// ---- INSIGHTS ----
-function renderInsights(){
-  var sec=document.getElementById('sec-insights');
-  var all=[].concat(data.movies,data.series,data.anime,data.games);
-  var total=all.length;
-  var completed=all.filter(function(e){return e.status==='completed';}).length;
-  var favourites=all.filter(function(e){return e.favourite;}).length;
-  var rated=all.filter(function(e){return e.rating>0;});
-  var avgRating=rated.length?Math.round((rated.reduce(function(s,e){return s+e.rating;},0)/rated.length)*10)/10:0;
-
-  // genre counts
-  var genreCounts={};
-  all.forEach(function(e){(e.tags||[]).forEach(function(t){if(GENRE_TAGS.indexOf(t)>-1)genreCounts[t]=(genreCounts[t]||0)+1;});});
-  var topGenres=Object.keys(genreCounts).sort(function(a,b){return genreCounts[b]-genreCounts[a];}).slice(0,8);
-  var maxG=topGenres.length?genreCounts[topGenres[0]]:1;
-
-  // franchise counts
-  var franCounts={};
-  all.forEach(function(e){(e.tags||[]).forEach(function(t){if(FRANCHISE_TAGS.indexOf(t)>-1)franCounts[t]=(franCounts[t]||0)+1;});});
-  var topFran=Object.keys(franCounts).sort(function(a,b){return franCounts[b]-franCounts[a];}).slice(0,6);
-  var maxF=topFran.length?franCounts[topFran[0]]:1;
-
-  // per category breakdown
-  var cats=[{k:'movies',l:'Movies',icon:'🎬'},{k:'series',l:'Series',icon:'📺'},{k:'anime',l:'Anime',icon:'⛩️'},{k:'games',l:'Games',icon:'🎮'}];
-
-  var html='<div class="insights-grid">';
-
-  html+='<div class="insight-card"><div class="insight-label">Total Entries</div><div class="insight-value">'+total+'</div><div class="insight-sub">Across all categories</div></div>';
-  html+='<div class="insight-card"><div class="insight-label">Completed</div><div class="insight-value">'+completed+'</div><div class="insight-sub">'+(total?Math.round(completed/total*100):0)+'% completion rate</div></div>';
-  html+='<div class="insight-card"><div class="insight-label">Avg Rating</div><div class="insight-value">'+avgRating+'</div><div class="insight-sub">Out of '+rated.length+' rated entries</div></div>';
-  html+='<div class="insight-card"><div class="insight-label">Favourites</div><div class="insight-value">'+favourites+'</div><div class="insight-sub">Marked as favourites ❤️</div></div>';
-
-  // category breakdown
-  html+='<div class="insight-card wide"><div class="insight-label">By Category</div><div class="insight-bar-wrap">';
-  cats.forEach(function(c){
-    var count=data[c.k]?data[c.k].length:0;
-    var pct=total?Math.round(count/total*100):0;
-    html+='<div class="insight-bar-row"><span class="insight-bar-label">'+c.icon+' '+c.l+'</span><div class="insight-bar-track"><div class="insight-bar-fill" style="width:'+pct+'%"></div></div><span class="insight-bar-count">'+count+'</span></div>';
-  });
-  html+='</div></div>';
-
-  // top genres
-  if(topGenres.length){
-    html+='<div class="insight-card wide"><div class="insight-label">Top Genres</div><div class="insight-bar-wrap">';
-    topGenres.forEach(function(g){
-      var pct=Math.round(genreCounts[g]/maxG*100);
-      html+='<div class="insight-bar-row"><span class="insight-bar-label">'+g+'</span><div class="insight-bar-track"><div class="insight-bar-fill" style="width:'+pct+'%;background:linear-gradient(to right,#4c7ec9,#7aa8e8)"></div></div><span class="insight-bar-count">'+genreCounts[g]+'</span></div>';
-    });
-    html+='</div></div>';
+async function syncTap(){
+  if(loading||flushing)return;
+  if(cloudState==='shrunk'){
+    if(confirm('The cloud has '+shrunkRows.length+' entries but this device has '+countAll(data)+'.\n\nOK = switch to the cloud version.\nCancel = keep showing this device\'s copy. (Tap Export to save it.)')){
+      var rows=shrunkRows; shrunkRows=null; useRows(rows);
+    }
+    return;
   }
-
-  // top franchises
-  if(topFran.length){
-    html+='<div class="insight-card wide"><div class="insight-label">Top Franchises</div><div class="insight-bar-wrap">';
-    topFran.forEach(function(f){
-      var pct=Math.round(franCounts[f]/maxF*100);
-      html+='<div class="insight-bar-row"><span class="insight-bar-label">'+f+'</span><div class="insight-bar-track"><div class="insight-bar-fill" style="width:'+pct+'%;background:linear-gradient(to right,var(--gold),var(--gold2))"></div></div><span class="insight-bar-count">'+franCounts[f]+'</span></div>';
-    });
-    html+='</div></div>';
+  if(cloudState!=='ok'){loadAll();return;}
+  if(getOutbox().length){
+    retryDelay=5000; await flush();
+    if(getOutbox().length&&lastFailure)alert('The database refused a change:\n\n'+lastFailure+'\n\nIt is still saved on this device and will keep retrying.');
   }
-
-  // per cat avg rating
-  html+='<div class="insight-card wide"><div class="insight-label">Average Rating by Category</div><div class="insight-bar-wrap">';
-  cats.forEach(function(c){
-    var catRated=(data[c.k]||[]).filter(function(e){return e.rating>0;});
-    var avg=catRated.length?Math.round((catRated.reduce(function(s,e){return s+e.rating;},0)/catRated.length)*10)/10:0;
-    var pct=avg/5*100;
-    html+='<div class="insight-bar-row"><span class="insight-bar-label">'+c.icon+' '+c.l+'</span><div class="insight-bar-track"><div class="insight-bar-fill" style="width:'+pct+'%"></div></div><span class="insight-bar-count">'+( avg||'-')+'</span></div>';
-  });
-  html+='</div></div>';
-
-  html+='</div>';
-  sec.innerHTML=html;
 }
 
-function exportData(){
-  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='ahmads-vault-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  a.click();URL.revokeObjectURL(a.href);
+// ---- loading ----
+async function fetchAllRows(){
+  // The database hands back at most 1000 rows per request, so keep asking until we have them all.
+  var rows=[], total=null;
+  while(true){
+    var res=await authFetch('/rest/v1/vault?select=*&order=created_at.desc,id.desc&limit=1000&offset='+rows.length,{headers:{'Prefer':'count=exact'}});
+    if(!res.ok)throw await httpError(res);
+    var page=await res.json();
+    if(!Array.isArray(page))throw new Error('Unexpected reply');
+    rows=rows.concat(page);
+    var m=/\/(\d+)$/.exec(res.headers.get('Content-Range')||''); if(m)total=+m[1];
+    if(!page.length||(total!==null&&rows.length>=total))break;
+  }
+  return rows;
 }
+function useRows(rows){
+  posterColumn=rows.some(function(r){return 'poster' in r;});
+  data=rowsToData(applyOutbox(rows));
+  cloudState='ok'; lastLoad=Date.now();
+  saveLocal();
+  renderSection(currentTab);
+  updateSyncLabel();
+}
+async function loadAll(){
+  if(loading)return;
+  if(flushing)await flushing;
+  loading=true; updateSyncLabel();
+  var local=readLocal();
+  try{
+    var rows=await fetchAllRows();
+    rescueOldEntries(local,rows);
+    var before=countAll(local);
+    if(before>=10&&rows.length<before/2){
+      // Most of the vault is suddenly missing from the cloud. Keep this device's copy, don't overwrite it.
+      data=local; shrunkRows=rows; cloudState='shrunk';
+      cloudNote='Cloud has only '+rows.length+' of '+before+' — tap';
+      renderSection(currentTab);
+    }else useRows(rows);
+  }catch(e){
+    cloudState=e.status?'error':'offline';
+    var why=e.status?'Database error '+e.status:'Offline';
+    if(local){
+      data=local;
+      var at=lsGet(LS_SAVED);
+      cloudNote=why+' — saved copy'+(at?' from '+new Date(at).toLocaleDateString():'');
+      renderSection(currentTab);
+    }else cloudNote=why+' — tap to retry';
+  }
+  loading=false;
+  if(cloudState==='ok')flush();
+  updateSyncLabel();
+}
+// Runs once per device. The old version could fail to save without saying so, leaving entries only on this device.
+function rescueOldEntries(local,rows){
+  if(lsGet(LS_OUTBOX)!==null||memOutbox)return;
+  var missing=[];
+  if(local){
+    lsSet(LS_OLDCOPY,JSON.stringify(local));
+    var have={}; rows.forEach(function(r){have[r.id]=1;});
+    missing=dataToRows(local).filter(function(r){return !have[r.id];});
+  }
+  var add=false;
+  if(missing.length){
+    var names=missing.filter(function(r){return r.cat!=='avn';}).slice(0,8).map(function(r){return '• '+r.title;});
+    var rest=missing.length-names.length;
+    add=confirm(missing.length+' entr'+(missing.length===1?'y is':'ies are')+' on this device but not in the cloud:\n\n'+names.join('\n')+(rest?'\n+ '+rest+' more':'')+'\n\nThey either failed to save, or were deleted on another device.\n\nOK = add to the cloud. Cancel = leave out.');
+  }
+  setOutbox(add?missing.map(function(r){return {op:'insert',id:r.id,row:r,n:uid()};}):[]);
+}
+
+
+// ---- BACKUP & RESTORE ----
+var readyFile=null; // backup waiting for a second tap (iPhone only)
+async function shareBackup(file,done){
+  var btn=document.getElementById('export-btn');
+  try{
+    await navigator.share({files:[file]});
+    toast(done);
+  }catch(e){
+    if(e.name==='NotAllowedError'&&!readyFile){
+      // iPhone only opens the share sheet straight after a tap. If loading took too long, ask for one more.
+      readyFile={file:file,done:done}; btn.textContent='Tap again to save the file'; return;
+    }
+    toast(e.name==='AbortError'?'Backup cancelled':'Could not open the share sheet',true);
+  }
+  readyFile=null; btn.textContent='Export backup';
+}
+async function exportData(){
+  if(readyFile){shareBackup(readyFile.file,readyFile.done);return;}
+  var btn=document.getElementById('export-btn'); btn.disabled=true;
+  var rows, fresh=false;
+  try{
+    if(cloudState==='shrunk')throw new Error('use device copy');
+    rows=applyOutbox(await fetchAllRows()); fresh=true; // straight from the database, every column
+  }catch(e){rows=dataToRows(data);}
+  btn.disabled=false;
+  if(!rows.length){toast('Nothing to back up — no entries loaded',true);return;}
+  var counts={}; CATS.forEach(function(c){counts[c]=rows.filter(function(r){return r.cat===c;}).length;});
+  var text=JSON.stringify({app:'ahmads-vault',version:2,exportedAt:new Date().toISOString(),source:fresh?'database':'this device',total:rows.length,counts:counts,rows:rows},null,2);
+  var d=new Date(), name='ahmads-vault-backup-'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.json';
+  var done='Backup ready: '+rows.length+' entries'+(fresh?'':' (this device\'s copy)');
+  // iPhone home-screen apps can't download files reliably, so use the share sheet there (Save to Files).
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))){
+    var file=new File([text],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){shareBackup(file,done);return;}
+  }
+  var a=document.createElement('a'), url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},60000);
+  toast(done);
+}
+
+function backupToRows(b){
+  if(b&&Array.isArray(b.rows))return b.rows;
+  if(b&&b.movies!==undefined)return dataToRows(b); // files made by the older version
+  throw new Error('This is not a Vault backup file.');
+}
+function sameEntry(a,b){
+  function key(r){
+    return JSON.stringify([r.cat,r.title||'',r.status||'',Number(r.rating)||0,r.thoughts||'',!!r.platinum,!!r.favourite,parseTags(r.tags)].concat(
+      r.cat==='avn'?[r.developer||'',r.version||'',r.platform||'',r.steam_status||'Not on Steam']:[]));
+  }
+  return key(a)===key(b);
+}
+// Restore never deletes. It adds what is missing, and only rolls back changed entries if you say yes.
 function importData(event){
   var file=event.target.files[0];if(!file)return;
   var reader=new FileReader();
-  reader.onload=async function(e){
+  reader.onload=async function(ev){
     try{
-      var imported=JSON.parse(e.target.result);
-      if(imported.movies!==undefined){
-        var all=[];
-        ['movies','series','anime','games'].forEach(function(cat){
-          (imported[cat]||[]).forEach(function(item){all.push({id:item.id,cat:cat,title:item.title,status:item.status,rating:item.rating||0,thoughts:item.thoughts||'',platinum:item.platinum||false,favourite:item.favourite||false,tags:JSON.stringify(item.tags||[])});});
-        });
-        setSyncStatus('loading','Importing...');
-        for(var i=0;i<all.length;i++){sbFetch('/rest/v1/vault',{method:'POST',body:JSON.stringify(all[i])}).catch(function(){});}
-        await loadAll();
+      var rows;
+      try{rows=backupToRows(JSON.parse(ev.target.result));}
+      catch(e){throw new Error(e instanceof SyntaxError?'This file is damaged or is not a backup.':e.message);}
+      rows=rows.filter(function(r){return r&&typeof r.id==='string'&&r.id&&r.title&&CATS.indexOf(r.cat)>-1;});
+      if(!rows.length)throw new Error('No entries found in this file.');
+      await flush();
+      if(getOutbox().length)throw new Error('Some changes have not synced yet. Get back online first, then restore.');
+      var now={}; (await fetchAllRows()).forEach(function(r){now[r.id]=r;});
+      var missing=rows.filter(function(r){return !now[r.id];});
+      var changed=rows.filter(function(r){return now[r.id]&&!sameEntry(r,now[r.id]);});
+      if(!missing.length&&!changed.length){alert('All '+rows.length+' entries in this backup already match your vault. Nothing to restore.');return;}
+      var todo=[];
+      if(missing.length&&confirm('This backup has '+rows.length+' entries.\n\n'+missing.length+' are missing from your vault. Add them back?'))todo=todo.concat(missing);
+      if(changed.length&&confirm(changed.length+' entries are different now from this backup.\n\nOK = change them back to the backup version.\nCancel = keep them as they are now.'))todo=todo.concat(changed);
+      if(!todo.length)return;
+      // Group rows with the same columns: the database needs that for a bulk save.
+      var groups={}; todo.forEach(function(r){var k=Object.keys(r).sort().join();(groups[k]=groups[k]||[]).push(r);});
+      var done=0;
+      for(var k in groups)for(var i=0;i<groups[k].length;i+=100){
+        var batch=groups[k].slice(i,i+100);
+        setSyncStatus('loading','Restoring '+done+' of '+todo.length+'...');
+        try{await upsertRows(batch);}catch(e){throw new Error('Restored '+done+' of '+todo.length+', then stopped: '+e.message+'\n\nIt is safe to run the restore again.');}
+        done+=batch.length;
       }
-    }catch(err){alert('Could not read file');}
+      shrunkRows=null; useRows(await fetchAllRows());
+      toast('Restored '+done+' entries');
+    }catch(err){alert(err.status||err.message?err.message:'Could not restore this file.');updateSyncLabel();}
   };
   reader.readAsText(file);event.target.value='';
 }
 
-loadAll();
+
+// ============================================================
+// SCREEN
+// ============================================================
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+var GENRE_TAGS=['Action','Adventure','Comedy','Drama','Horror','Romance','Sci-Fi','Fantasy','Thriller','Mystery','Supernatural','Psychological','Slice of Life','Sports','Historical','Crime','Animation','Documentary'];
+var FRANCHISE_TAGS=['Marvel','DC','Star Wars','Disney','Pixar','Studio Ghibli','Shonen Jump','Dragon Ball','One Piece','Naruto','Attack on Titan','Pokemon','Nintendo','PlayStation','Xbox','FromSoftware'];
+var W={watching:'Watching',completed:'Completed',dropped:'Dropped',onhold:'On hold',playing:'Playing',backlog:'Backlog',pauseddev:'Paused, in development'};
+var CAT={
+  movies:{name:'Movies',one:'movie',statuses:['watching','completed','dropped','planned'],plan:'Plan to watch'},
+  series:{name:'Series',one:'series',statuses:['watching','onhold','completed','dropped','planned'],plan:'Plan to watch'},
+  anime:{name:'Anime',one:'anime',statuses:['watching','onhold','completed','dropped','planned'],plan:'Plan to watch'},
+  games:{name:'Games',one:'game',statuses:['playing','backlog','onhold','completed','dropped','planned'],plan:'Plan to play'},
+  avn:{name:'AVN',one:'AVN',statuses:['playing','pauseddev','completed','onhold','dropped','planned','backlog'],plan:'Plan to play'}
+};
+var MAIN=['movies','series','anime','games'];
+var SORTS={added:'Recently added',az:'A to Z',za:'Z to A',high:'Highest rated',low:'Lowest rated',fav:'Favourites first'};
+var data={movies:[],series:[],anime:[],games:[],avn:[]};
+var currentTab='movies', avnUnlocked=false, hasLoaded=false, lastLoad=0;
+var view={}; CATS.forEach(function(c){view[c]={status:'all',tag:'',search:'',sort:'added'};});
+var layout=lsGet('ahmads-vault-view')==='list'?'list':'posters';
+
+function statusLabel(cat,k){return k==='planned'?CAT[cat].plan:(W[k]||k);}
+function find(cat,id){return (data[cat]||[]).find(function(e){return e.id===id;});}
+function stars(r){return '<span class="stars" style="--r:'+(Number(r)||0)*20+'%" aria-hidden="true">★★★★★</span>';}
+function setSyncStatus(state,msg){
+  $('sync-dot').className=state; $('sync-status').className=state;
+  if($('sync-label').textContent!==msg)$('sync-label').textContent=msg;
+}
+
+// ---- posters: an engraving per genre, printed in gold on a coloured ground ----
+(function(){
+  var o={}, i, a, s, P=function(d,x){return '<path d="'+d+'" '+(x||'')+'/>';};
+  s='';for(i=0;i<13;i++){a=Math.PI*(i+.5)/13;var b=a+.09,q=a-.09;s+=P('M100 262L'+(100+420*Math.cos(q)).toFixed(0)+' '+(262-420*Math.sin(q)).toFixed(0)+'L'+(100+420*Math.cos(b)).toFixed(0)+' '+(262-420*Math.sin(b)).toFixed(0)+'z','fill="currentColor" opacity=".5"');}
+  o.rays=s+'<circle cx="100" cy="262" r="46" fill="currentColor"/><circle cx="100" cy="262" r="56" fill="none" stroke="currentColor" stroke-width="2"/>';
+  s='';for(i=0;i<7;i++)s+='<ellipse cx="100" cy="112" rx="'+(50+i*24)+'" ry="'+(13+i*11)+'" transform="rotate(-24 100 112)" fill="none" stroke="currentColor" stroke-width="'+(2.6-i*.28)+'"/>';
+  o.orbits=s+'<circle cx="100" cy="112" r="30" fill="currentColor"/><circle cx="170" cy="58" r="6" fill="currentColor"/><circle cx="38" cy="196" r="4" fill="currentColor"/>';
+  s='';[190,120,235,95,262,140,215,110,180].forEach(function(h,k){var x=k*23-4;s+=P('M'+x+' 0h23l-11.5 '+h+'z','fill="currentColor" opacity="'+(k%2?.38:.75)+'"');});o.spikes=s;
+  s='';for(i=0;i<16;i++)s+='<rect x="0" y="'+(8+i*18)+'" width="200" height="'+(13-i*.75).toFixed(1)+'" fill="currentColor" opacity=".6"/>';
+  o.blinds=s+'<circle cx="128" cy="96" r="38" fill="var(--ground)"/><circle cx="128" cy="96" r="30" fill="currentColor"/>';
+  s='';for(i=0;i<8;i++){var x1=i*13,x2=i*7.4;s+=P('M'+x1+' 0C'+x1+' 130 '+(x2-8)+' 190 '+(x2-22)+' 300','fill="none" stroke="currentColor" stroke-width="'+(4.4-i*.4)+'"')+P('M'+(200-x1)+' 0C'+(200-x1)+' 130 '+(208-x2)+' 190 '+(222-x2)+' 300','fill="none" stroke="currentColor" stroke-width="'+(4.4-i*.4)+'"');}
+  o.curtain=s+'<ellipse cx="100" cy="150" rx="26" ry="26" fill="currentColor" opacity=".8"/>';
+  s='';for(var r=0;r<9;r++)for(i=-1;i<5;i++){var cx=i*50+(r%2?25:0)+12,cy=20+r*36;s+='<circle cx="'+cx+'" cy="'+cy+'" r="25" fill="var(--ground)" stroke="currentColor" stroke-width="1.6"/><circle cx="'+cx+'" cy="'+cy+'" r="17" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="'+cx+'" cy="'+cy+'" r="9" fill="currentColor" opacity=".75"/>';}
+  o.waves=s;
+  s='';for(i=0;i<7;i++){var w=92-i*12;s+=P('M'+(100-w)+' 300V'+(110+i*13)+'a'+w+' '+w+' 0 0 1 '+2*w+' 0V300','fill="none" stroke="currentColor" stroke-width="'+(i%2?1.4:4)+'"');}
+  o.arches=s+P('M100 14l6 18 18 6-18 6-6 18-6-18-18-6 18-6z','fill="currentColor"');
+  s='';for(i=0;i<4;i++)s+='<circle cx="74" cy="112" r="'+(56-i*9)+'" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="126" cy="112" r="'+(56-i*9)+'" fill="none" stroke="currentColor" stroke-width="2.4"/>';o.rings=s;
+  s='';for(i=0;i<8;i++)s+=P('M-20 '+(150+i*21)+'L62 '+(62+i*21)+'L104 '+(112+i*21)+'L150 '+(74+i*21)+'L224 '+(150+i*21),'fill="none" stroke="currentColor" stroke-width="'+(5-i*.5)+'"');o.peaks=s+'<circle cx="150" cy="40" r="17" fill="currentColor"/>';
+  s='';for(i=0;i<8;i++)s+='<rect x="'+(88-i*12)+'" y="'+(46+i*26)+'" width="'+(24+i*24)+'" height="'+(i%2?22:24)+'" fill="'+(i%2?'none':'currentColor')+'" stroke="currentColor" stroke-width="1.6" opacity=".72"/>';o.steps=s;
+  s='';for(i=0;i<9;i++){var n=i*17;s+='<path d="M100 '+(134-n)+'L'+(100+n*.9)+' 134L100 '+(134+n)+'L'+(100-n*.9)+' 134z" fill="'+(i===1?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(i%2?1.4:3.6)+'"/>';}o.diamonds=s;
+  $('motifs').innerHTML=Object.keys(o).map(function(k){return '<symbol id="m-'+k+'" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">'+o[k]+'</symbol>';}).join('');
+})();
+var LOOKS=[ // first match wins, so the rarer genres come before Action. Several designs each, so a big genre doesn't repeat.
+  ['Horror',[['spikes','#3d0d10'],['spikes','#16211a'],['spikes','#241027']]],['Supernatural',[['spikes','#26122f'],['diamonds','#122a2a']]],
+  ['Sci-Fi',[['orbits','#0c1f3a'],['orbits','#0d2b2b'],['orbits','#2a1236'],['diamonds','#0c1f3a']]],['Romance',[['rings','#451524'],['rings','#24153a']]],
+  ['Fantasy',[['arches','#24153a'],['arches','#0f2e22']]],['Crime',[['blinds','#1c2326'],['blinds','#33130f']]],['Thriller',[['blinds','#33130f'],['blinds','#14203a']]],
+  ['Mystery',[['blinds','#122a2a']]],['Psychological',[['diamonds','#2b1130']]],['Comedy',[['waves','#4a2c08'],['waves','#3d1015']]],
+  ['Historical',[['arches','#33240f'],['arches','#14203a']]],['Animation',[['waves','#0f2f33'],['waves','#24153a']]],['Sports',[['rays','#12301c']]],
+  ['Adventure',[['peaks','#0f2e22'],['peaks','#33200b'],['peaks','#14203a']]],['Drama',[['curtain','#3f0f16'],['curtain','#122a22'],['curtain','#26122f']]],
+  ['Documentary',[['diamonds','#1d2620']]],['Slice of Life',[['waves','#1b2d1d']]],
+  ['Action',[['rays','#3b160b'],['rays','#0e2536'],['diamonds','#3d1010'],['peaks','#2d1a0b'],['rays','#17291a'],['steps','#1a1838']]]
+];
+var DEFAULTS={
+  movies:[['curtain','#3f0f16'],['rays','#1a1a10'],['diamonds','#10261f'],['arches','#14203a']],
+  series:[['diamonds','#14203a'],['curtain','#26122f'],['arches','#10261f']],
+  anime:[['waves','#0f2f33'],['waves','#3d1015'],['rays','#1b1a3a']],
+  games:[['steps','#10261f'],['steps','#1a1838'],['diamonds','#3b160b'],['steps','#33240f']],
+  avn:[['rings','#2a1233'],['diamonds','#33102a'],['curtain','#241338']]
+};
+function hash(s){var h=7;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
+function look(e,cat){
+  var h=hash(e.title), t=e.tags||[];
+  var hit=cat!=='games'&&LOOKS.find(function(l){return t.indexOf(l[0])>-1;});
+  var set=hit?hit[1]:DEFAULTS[cat], m=set[h%set.length];
+  return {motif:m[0],ground:m[1],flip:h>>>3&1,zoom:1+(h>>>5)%4*.1,low:m[0]!=='rays'};
+}
+function motif(k){
+  return '<svg aria-hidden="true" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice"><use href="#m-'+k.motif+'" width="200" height="300" transform="translate(100 150) scale('+(k.flip?-k.zoom:k.zoom)+' '+k.zoom+') translate(-100 -150)"/></svg>';
+}
+// Biggest type size (in % of poster width) at which the title still fits its space.
+function fitTitle(title){
+  var words=String(title).toUpperCase().split(/\s+/);
+  for(var s=38;s>10;s--){
+    var per=84/(s*.405), lines=1, len=0, ok=true;
+    for(var i=0;i<words.length;i++){
+      var w=words[i].length; if(w>per){ok=false;break;}
+      if(len&&len+1+w>per){lines++;len=w;}else len+=(len?1:0)+w;
+    }
+    if(ok&&lines*s*.92<=86)return s;
+  }
+  return 10;
+}
+function poster(e,cat,named){
+  var k=look(e,cat), pl=e.platinum&&cat==='games';
+  return '<span class="poster '+(k.low?'low':'high')+(pl?' platinum':'')+'" data-for="'+esc(e.id)+'" style="'+(pl?'':'--ground:'+k.ground+';')+(named?'view-transition-name:poster':'')+'">'+motif(k)+'<b style="font-size:'+fitTitle(e.title)+'cqw" aria-hidden="true">'+esc(e.title)+'</b>'+posterImg(e)+'</span>';
+}
+
+// ============================================================
+// REAL POSTERS (cover art from Wikipedia, no key needed)
+// Only movie, series, anime and game titles are looked up. The private section never is.
+// The drawn poster stays underneath, so it shows while loading, offline, or if nothing is found.
+// ============================================================
+var WIKI='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages%7Cdescription&piprop=thumbnail&pithumbsize=500&pilicense=any&pilimit=50';
+var LS_POSTERS='ahmads-vault-posters', posterColumn=false, filling=false, fillAgain=false;
+var posters=(function(){try{return JSON.parse(lsGet(LS_POSTERS))||{};}catch(e){return {};}})();
+// Nicknames and remakes: your title on the left, the exact article on the right.
+var EXACT={games:{
+  'until dawn':'Until Dawn','control':'Control (video game)','gta san andreas':'Grand Theft Auto: San Andreas','gta vice city':'Grand Theft Auto: Vice City','gta iii':'Grand Theft Auto III',
+  'dawn of the blood walker':'The Blood of Dawnwalker','a plague tale innocence':'A Plague Tale: Innocence','the wolf among us':'The Wolf Among Us','detroit become human':'Detroit: Become Human',
+  'resident evil 2':'Resident Evil 2 (2019 video game)','resident evil 3':'Resident Evil 3 (2020 video game)','resident evil 4':'Resident Evil 4 (2023 video game)','resident evil 8':'Resident Evil Village','resident evil 9':'Resident Evil Requiem',
+  'dark souls':'Dark Souls (video game)','dark souls 2 scholar of the first sin':'Dark Souls II','dark souls 3':'Dark Souls III','007':'007 First Light','lego batman':'Lego Batman: Legacy of the Dark Knight',
+  'subnautica 2':'Subnautica 2','forza horizon 4':'Forza Horizon 4','forza horizon 5':'Forza Horizon 5','forza horizon 6':'Forza Horizon 6','ghost of yotei':'Ghost of Yōtei','ghost of tsushima':'Ghost of Tsushima',
+  'assassins creed shadows':"Assassin's Creed Shadows",'assassins creed mirage':"Assassin's Creed Mirage",'god of war 2018':'God of War (2018 video game)','cyberpunk 2077':'Cyberpunk 2077'
+}};
+var KIND={
+  movies:{hint:'film',yes:/\bfilm\b/i},series:{hint:'television series',yes:/television|tv series|miniseries|sitcom|streaming|web series/i},
+  anime:{hint:'anime',yes:/anime|manga|japanese|light novel/i},games:{hint:'video game',yes:/\bgame\b/i}
+};
+var NOT_ONE=/film series|franchise|media series|game series|soundtrack|album|\bsong\b|character|protagonist|topics referred|list of|collection|\bseason\b|\bepisode\b|\bactor\b|\bcompany\b/i;
+var ROMAN={ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10};
+
+function plain(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function words(s){return plain(s).split(' ').map(function(w){return ROMAN[w]?String(ROMAN[w]):w;}).filter(function(w){return w&&!/^(the|a|an|of|and)$/.test(w);});}
+async function wiki(q){
+  var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},15000);
+  try{
+    var r=await fetch(WIKI+q,{signal:ctl.signal,referrerPolicy:'no-referrer'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var j=await r.json();
+    return ((j.query&&j.query.pages)||[]).filter(function(p){return p.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(p.thumbnail.source);})
+      .sort(function(a,b){return (a.index||0)-(b.index||0);})
+      .map(function(p){return {title:p.title,about:p.description||'',url:p.thumbnail.source.split('?')[0]};});
+  }finally{clearTimeout(timer);}
+}
+function wikiSearch(text){return wiki('&generator=search&gsrlimit=12&gsrsearch='+encodeURIComponent(text));}
+function pickPoster(cat,title,pages){
+  var asked=(/\((\d{4})\)/.exec(title)||[])[1], want=words(title.replace(/\(\d{4}\)/,'')), nums=want.filter(function(w){return /^\d+$/.test(w);}).sort().join();
+  var best=null, top=0, thisYear=new Date().getFullYear();
+  pages.forEach(function(p){
+    var tag=(/\(([^)]*)\)\s*$/.exec(p.title)||['',''])[1], info=p.about+' '+tag;
+    var manga=cat==='anime'&&/manga|anime/i.test(info)&&!/season|episode|character|list of|soundtrack/i.test(info+p.title);
+    if(!KIND[cat].yes.test(info)||(NOT_ONE.test(info)&&!manga))return;
+    var got=words(p.title.replace(/\([^)]*\)\s*$/,'')); if(!got.length)return;
+    if(got.filter(function(w){return /^\d+$/.test(w);}).sort().join()!==nums)return; // part 2 is not part 3
+    var same=want.filter(function(w){return got.indexOf(w)>-1;}).length, score=2*same/(want.length+got.length);
+    if(score<.66)return;
+    var year=+((/\b(19|20)\d\d\b/.exec(tag)||/\b(19|20)\d\d\b/.exec(p.about)||[])[0]||0);
+    if(year>thisYear)return;
+    if(asked)score+=year===+asked?1:0;
+    else if(year)score+=(year-1900)/1000; // same name twice: assume the newer one
+    if(cat==='anime'&&!manga)score-=.3; // the show or manga before a live-action film
+    if(score>top){top=score;best=p;}
+  });
+  return best;
+}
+async function findPoster(cat,title){
+  var hit=pickPoster(cat,title,await wikiSearch(title+' '+KIND[cat].hint));
+  if(!hit)hit=pickPoster(cat,title,await wikiSearch(title));
+  return hit?hit.url:'none '+Date.now();
+}
+function posterValue(e){
+  var v=e.poster||posters[e.id]||'';
+  return /^none /.test(v)&&Date.now()-v.slice(5)>7*864e5?'':v; // nothing found: look again after a week
+}
+function posterUrl(e){var v=posterValue(e);return /^https:\/\//.test(v)?v:'';}
+function setPoster(e,v){
+  if(v)posters[e.id]=v; else delete posters[e.id];
+  lsSet(LS_POSTERS,JSON.stringify(posters));
+  if(posterColumn&&!/^none/.test(v)&&(e.poster||'')!==v){e.poster=v;enqueue({op:'patch',id:e.id,fields:{poster:v||null}});}
+  else e.poster=/^none/.test(v)?'':v;
+  document.querySelectorAll('[data-open="'+CSS.escape(e.id)+'"] .poster, .poster[data-for="'+CSS.escape(e.id)+'"]').forEach(function(p){
+    var old=p.querySelector('img'); if(old)old.remove();
+    p.insertAdjacentHTML('beforeend',posterImg(e));
+  });
+  var f=document.querySelector('.feature[data-open="'+CSS.escape(e.id)+'"]');
+  if(f){var o=f.querySelector('img');if(o)o.remove();f.insertAdjacentHTML('afterbegin',posterImg(e));}
+}
+function posterImg(e){var u=posterUrl(e);return u?'<img src="'+esc(u)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"/>':'';}
+document.addEventListener('load',function(ev){if(ev.target.tagName==='IMG')ev.target.classList.add('ok');},true);
+document.addEventListener('error',function(ev){if(ev.target.tagName==='IMG')ev.target.remove();},true);
+
+// Quietly fills in whatever is missing, the open section first.
+async function fillPosters(){
+  if(filling){fillAgain=true;return;} // something was added while we were busy
+  if(cloudState!=='ok')return;
+  filling=true; fillAgain=false; var broke=false;
+  try{
+    var order=MAIN.slice().sort(function(a,b){return (b===currentTab)-(a===currentTab);}), todo=[], pinned={};
+    order.forEach(function(c){data[c].forEach(function(e){
+      var v=posterValue(e);
+      if(!v){var x=EXACT[c]&&EXACT[c][plain(e.title)];if(x)(pinned[x]=pinned[x]||[]).push(e.id);todo.push([c,e.id,e.title]);}
+      else if(posterColumn&&!e.poster&&!/^none/.test(v))setPoster(e,v); // found before the database had room for posters
+    });});
+    var names=Object.keys(pinned);
+    if(names.length)(await wiki('&titles='+encodeURIComponent(names.join('|')))).forEach(function(p){(pinned[p.title]||[]).forEach(function(id){var e=find('games',id);if(e)setPoster(e,p.url);});});
+    for(var i=0;i<todo.length;i++){
+      var e=find(todo[i][0],todo[i][1]); if(!e||posterValue(e))continue;
+      var url=await findPoster(todo[i][0],todo[i][2]);
+      e=find(todo[i][0],todo[i][1]); // it may have been edited or deleted while we looked
+      if(e&&e.title===todo[i][2]&&!posterValue(e))setPoster(e,url);
+      await new Promise(function(r){setTimeout(r,200);});
+    }
+    if(todo.length)saveLocal();
+  }catch(err){broke=true;} // offline or busy: carries on next time the Vault opens
+  filling=false;
+  if(fillAgain&&!broke)fillPosters();
+}
+
+// ---- choose a poster yourself ----
+var pickToken=0;
+function openPosterPicker(){
+  var e=find(detail.cat,detail.id); if(!e)return;
+  $('pp-link').value=''; $('pp-search').value=e.title; $('pp-drawn').hidden=!posterUrl(e);
+  $('pp-find').hidden=detail.cat==='avn'; $('pp-results').innerHTML='';
+  openSheet('poster-sheet'); if(detail.cat!=='avn')searchPosters();
+}
+async function searchPosters(){
+  var q=$('pp-search').value.trim(), my=++pickToken; if(!q)return;
+  $('pp-results').innerHTML='<p class="meta">Searching…</p>';
+  try{
+    var list=await wikiSearch(q+' '+KIND[detail.cat].hint); if(my!==pickToken)return;
+    $('pp-results').innerHTML=list.length?list.map(function(p){return '<button type="button" data-poster="'+esc(p.url)+'"><img src="'+esc(p.url)+'" alt="" referrerpolicy="no-referrer"/><span>'+esc(p.title)+'</span></button>';}).join(''):'<p class="meta">Nothing found. Try a shorter title, or paste a picture link below.</p>';
+  }catch(e){if(my===pickToken)$('pp-results').innerHTML='<p class="meta">Could not search. Check your connection and try again.</p>';}
+}
+function choosePoster(v){
+  var e=find(detail.cat,detail.id); if(!e)return;
+  setPoster(e,v); saveLocal(); closeSheet('poster-sheet'); renderDetail(); toast('Poster changed');
+}
+
+// ---- drawing ----
+window.addEventListener('online',function(){setTimeout(fillPosters,4000);});
+function renderTabs(){
+  var list=MAIN.concat(avnUnlocked?['avn']:[]);
+  $('tabs').innerHTML=list.map(function(c){return '<button class="tab" role="tab" data-tab="'+c+'" aria-selected="'+(c===currentTab)+'">'+CAT[c].name+'</button>';}).join('')
+    +'<button class="tab" role="tab" data-tab="insights" aria-selected="'+(currentTab==='insights')+'">Insights</button>';
+  $('lock-btn').textContent=avnUnlocked?'Lock the private section':'Unlock the private section';
+}
+function switchTab(cat){
+  currentTab=cat; renderTabs();
+  var b=document.querySelector('.tab[aria-selected=true]'); if(b)b.scrollIntoView({inline:'center',block:'nearest'});
+  if(cat!=='insights')$('search').value=view[cat].search;
+  renderSection(cat);
+  if(scrollY>$('tabs').parentNode.offsetTop)scrollTo(0,$('tabs').parentNode.offsetTop);
+}
+function visible(cat){
+  var v=view[cat], q=v.search.trim().toLowerCase();
+  var out=data[cat].filter(function(e){
+    return (v.status==='all'||e.status===v.status)&&(!v.tag||(e.tags||[]).indexOf(v.tag)>-1)&&(!q||(e.title+' '+(e.developer||'')).toLowerCase().indexOf(q)>-1);
+  });
+  var by={az:function(a,b){return a.title.localeCompare(b.title);},za:function(a,b){return b.title.localeCompare(a.title);},
+    high:function(a,b){return b.rating-a.rating;},
+    low:function(a,b){return (a.rating||9)-(b.rating||9);}, // unrated last, not lowest
+    fav:function(a,b){return (b.favourite?1:0)-(a.favourite?1:0);}}[v.sort];
+  return by?out.sort(by):out;
+}
+function renderSection(cat){
+  hasLoaded=hasLoaded||cloudState!=='loading'||countAll(data)>0;
+  var ins=cat==='insights';
+  $('library').hidden=ins; $('insights').hidden=!ins;
+  if(ins){renderInsights();return;}
+  $('search').placeholder='Search '+CAT[cat].name.toLowerCase(); $('search').setAttribute('aria-label',$('search').placeholder);
+  renderResults(cat);
+}
+function renderResults(cat){
+  var v=view[cat], all=data[cat], list=visible(cat), plain=v.status==='all'&&!v.tag&&!v.search.trim();
+  // feature: what you're in the middle of, otherwise the latest one finished
+  var now=all.find(function(e){return e.status==='watching'||e.status==='playing';}), f=now||all.find(function(e){return e.status==='completed';});
+  if(plain&&f){
+    var k=look(f,cat);
+    $('feature').innerHTML='<button class="feature" data-open="'+esc(f.id)+'" style="--ground:'+k.ground+'">'+posterImg(f)+motif(k)+'<span><small>'+(now?W[f.status]+' now':'Recently finished')+'</small><b'+(f.title.length>22?' class="long"':'')+'>'+esc(f.title)+'</b>'+(f.rating?stars(f.rating):'')+(f.thoughts?'<q>'+esc(f.thoughts)+'</q>':'')+'</span></button>';
+  }else $('feature').innerHTML='';
+
+  $('statuses').innerHTML='<button class="chip" data-status="all" aria-pressed="'+(v.status==='all')+'">All <i>'+all.length+'</i></button>'
+    +CAT[cat].statuses.map(function(s){
+      var n=all.filter(function(e){return e.status===s;}).length;
+      return n||v.status===s?'<button class="chip" data-status="'+s+'" aria-pressed="'+(v.status===s)+'">'+statusLabel(cat,s)+' <i>'+n+'</i></button>':'';
+    }).join('')
+    +(v.tag?'<button class="chip" data-untag aria-pressed="true" aria-label="Remove filter '+esc(v.tag)+'">'+esc(v.tag)+' ✕</button>':'');
+  $('filter-btn').classList.toggle('on',!!v.tag||v.sort!=='added');
+  $('view-btn').setAttribute('aria-label',layout==='list'?'Show as posters':'Show with reviews');
+  $('view-btn').innerHTML=layout==='list'?'<svg viewBox="0 0 24 24"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 5h4v5H4zM12 6h8M12 9h5M4 14h4v5H4zM12 15h8M12 18h5"/></svg>';
+
+  if(!list.length){
+    $('results').innerHTML=!hasLoaded?'':plain
+      ?'<div class="empty"><h2>No '+esc(CAT[cat].name)+' yet</h2><p>Add the last one you finished and it gets its own poster.</p><button class="btn gold" data-add>Add '+(cat==='anime'||cat==='avn'?'an ':'a ')+CAT[cat].one+'</button></div>'
+      :'<div class="empty"><h2>Nothing matches</h2><p>Try a different search, or clear the filters.</p><button class="btn" data-reset>Clear search and filters</button></div>';
+    return;
+  }
+  $('results').innerHTML=layout==='list'
+    ?'<div class="list">'+list.map(function(e){
+      return '<button class="line" data-open="'+esc(e.id)+'">'+poster(e,cat)+'<span><h3>'+esc(e.title)+'</h3><span class="under">'+(e.rating?stars(e.rating):'')+(e.status!=='completed'?'<span>'+esc(statusLabel(cat,e.status))+'</span>':'')+(e.platinum&&cat==='games'?'<span>Platinum</span>':'')+(e.favourite?'<span class="fav">♥</span>':'')+'</span>'+(e.thoughts?'<p>'+esc(e.thoughts)+'</p>':'')+'</span></button>';}).join('')+'</div>'
+    :'<div class="wall">'+list.map(function(e){
+      var st=e.status!=='completed'?statusLabel(cat,e.status):'';
+      return '<button class="film '+esc(e.status)+'" data-open="'+esc(e.id)+'" aria-label="'+esc(e.title+(st?', '+st:'')+(e.rating?', '+e.rating+' out of 5':'')+(e.favourite?', favourite':''))+'">'+poster(e,cat)
+        +'<span class="under">'+(e.rating?'<span class="score">★ '+e.rating+'</span>':'')+(st?'<span>'+esc(st)+'</span>':'')+(e.favourite?'<span class="fav">♥</span>':'')+'</span></button>';}).join('')+'</div>';
+}
+
+// ---- sheets ----
+var opener=null;
+function openSheet(id){var d=$(id);if(!d.open)d.showModal();d.scrollTop=0;}
+function closeSheet(id){if($(id).open)$(id).close();}
+function anySheet(){return !!document.querySelector('dialog[open]');}
+function withMotion(el,fn){ // the tapped poster grows into the detail sheet
+  if(!el||!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches){fn();return;}
+  el.style.viewTransitionName='poster';
+  document.startViewTransition(function(){el.style.viewTransitionName='';fn();});
+}
+
+// Star rating you can tap or drag, in halves. Arrow keys work too.
+function ratingControl(host,value,onSet){
+  host.innerHTML='<div class="rate"><span class="stars" role="slider" tabindex="0" aria-label="Rating" aria-valuemin="0" aria-valuemax="5">★★★★★</span><output></output><button type="button">Clear</button></div>';
+  var st=host.querySelector('.stars'), out=host.querySelector('output'), clr=host.querySelector('button'), dragging=false, live=value;
+  function show(v){live=v;st.style.setProperty('--r',v*20+'%');st.setAttribute('aria-valuenow',v);out.textContent=v||'';clr.hidden=!v;}
+  function at(ev){var r=st.getBoundingClientRect();return Math.min(5,Math.max(.5,Math.ceil((ev.clientX-r.left)/r.width*10)/2));}
+  st.onpointerdown=function(ev){dragging=true;try{st.setPointerCapture(ev.pointerId);}catch(e){}show(at(ev));};
+  st.onpointermove=function(ev){if(dragging)show(at(ev));};
+  st.onpointerup=function(){if(dragging){dragging=false;value=live;onSet(value);}};
+  st.onpointercancel=function(){dragging=false;show(value);};
+  st.onkeydown=function(ev){
+    var d={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[ev.key]; if(!d)return;
+    ev.preventDefault();value=Math.min(5,Math.max(0,value+d));show(value);onSet(value);
+  };
+  clr.onclick=function(){value=0;show(0);onSet(0);};
+  show(value);
+}
+
+var detail=null;
+function openDetail(cat,id,el){
+  if(!find(cat,id))return;
+  detail={cat:cat,id:id};
+  withMotion(el&&el.querySelector('.poster'),function(){renderDetail(true);openSheet('detail-sheet');});
+}
+function renderDetail(named){
+  var cat=detail.cat, e=find(cat,detail.id); if(!e){closeSheet('detail-sheet');return;}
+  var added=e.createdAt?new Date(e.createdAt+(/Z|[+-]\d\d:?\d\d$/.test(e.createdAt)?'':'Z')):null;
+  var meta=[esc(statusLabel(cat,e.status))+(e.platinum&&cat==='games'?', platinum':'')];
+  if(cat==='avn'){
+    if(e.developer)meta.push('By '+esc(e.developer));
+    if(e.version)meta.push('Played '+esc(e.version));
+    if(e.platform)meta.push(esc(e.platform)+(e.steamStatus&&e.steamStatus!=='Not on Steam'?', '+esc(e.steamStatus==='Wishlist'?'on Steam wishlist':'on Steam'):''));
+  }
+  if(added&&!isNaN(added))meta.push('Added '+added.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}));
+  $('detail-body').innerHTML='<div class="sheet-head" style="margin-bottom:4px"><span></span><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+    +'<div class="detail">'+poster(e,cat,named)+'<div><h2 id="detail-h">'+esc(e.title)+'</h2><p class="meta">'+meta.join('<br>')+'</p></div></div>'
+    +'<div id="d-rating"></div>'
+    +(e.thoughts?'<p class="quote">'+esc(e.thoughts)+'</p>':'')
+    +((e.tags||[]).length?'<div class="chips" style="margin-top:16px">'+e.tags.map(function(t){return '<button class="chip" data-tagged="'+esc(t)+'">'+esc(t)+'</button>';}).join('')+'</div>':'')
+    +'<div class="acts"><button class="btn gold" data-act="edit">Edit</button>'
+    +(cat!=='avn'?'<button class="btn" data-act="fav" aria-pressed="'+!!e.favourite+'">'+(e.favourite?'♥ Favourite':'♡ Favourite')+'</button>':'')
+    +(cat==='games'&&e.status==='completed'?'<button class="btn" data-act="plat" aria-pressed="'+!!e.platinum+'">Platinum</button>':'')
+    +'<button class="btn" data-act="poster">Change poster</button><button class="btn warn" data-act="del">Delete</button></div>';
+  ratingControl($('d-rating'),e.rating||0,function(r){quickRate(cat,e.id,r);});
+}
+
+// ---- add and edit ----
+var form={cat:'movies',id:null,rating:0,status:'',tags:[]};
+function chipToggles(host,list,on){
+  host.innerHTML=list.map(function(t){return '<button type="button" class="chip" data-tag="'+esc(t)+'" aria-pressed="'+(on.indexOf(t)>-1)+'">'+esc(t)+'</button>';}).join('');
+}
+function openModal(cat,id){
+  var e=id?find(cat,id):null; if(id&&!e)return;
+  form={cat:cat,id:id||null,rating:e?e.rating||0:0,status:e?e.status:(cat==='movies'?'completed':CAT[cat].statuses[0]),tags:e?(e.tags||[]).slice():[]};
+  $('edit-h').textContent=id?'Edit':'Add '+(cat==='anime'||cat==='avn'?'an ':'a ')+CAT[cat].one;
+  $('f-title').value=e?e.title:''; $('f-thoughts').value=e?e.thoughts||'':'';
+  $('f-status').innerHTML=CAT[cat].statuses.map(function(s){return '<button type="button" class="chip" role="radio" data-s="'+s+'" aria-checked="'+(s===form.status)+'">'+statusLabel(cat,s)+'</button>';}).join('');
+  ratingControl($('f-rating'),form.rating,function(r){form.rating=r;});
+  var avn=cat==='avn'; $('avn-fields').hidden=!avn; $('tag-fields').hidden=avn;
+  if(avn){
+    $('avn-dev').value=e?e.developer||'':''; $('avn-version').value=e?e.version||'':'';
+    $('avn-platform').value=e&&e.platform||'Itch.io'; $('avn-steam').value=e&&e.steamStatus||'Not on Steam';
+  }else{
+    var own=form.tags.filter(function(t){return GENRE_TAGS.indexOf(t)<0&&FRANCHISE_TAGS.indexOf(t)<0;}); // keep tags the list doesn't know
+    chipToggles($('f-genres'),GENRE_TAGS.concat(own),form.tags); chipToggles($('f-franchises'),FRANCHISE_TAGS,form.tags);
+  }
+  openSheet('edit-sheet');
+  if(!id)$('f-title').focus();
+}
+function saveEntry(){
+  var cat=form.cat, title=$('f-title').value.trim();
+  if(!title){$('f-title').focus();toast('Give it a title first',true);return;}
+  var entry={title:title,status:form.status,rating:form.rating,thoughts:$('f-thoughts').value.trim()};
+  if(cat==='avn'){entry.developer=$('avn-dev').value.trim();entry.version=$('avn-version').value.trim();entry.platform=$('avn-platform').value;entry.steamStatus=$('avn-steam').value;}
+  else entry.tags=form.tags.slice();
+  var old=form.id&&find(cat,form.id);
+  if(old){
+    var renamed=old.title!==entry.title&&posterValue(old)!=='drawn';
+    Object.assign(old,entry); if(renamed)setPoster(old,'');
+    var fields={title:entry.title,status:entry.status,rating:entry.rating,thoughts:entry.thoughts};
+    if(cat==='avn'){fields.developer=entry.developer;fields.version=entry.version;fields.platform=entry.platform;fields.steam_status=entry.steamStatus;}
+    else fields.tags=JSON.stringify(entry.tags);
+    enqueue({op:'patch',id:old.id,fields:fields});
+  }else{
+    entry=Object.assign({id:uid(),platinum:false,favourite:false,tags:[],createdAt:new Date().toISOString()},entry);
+    data[cat].unshift(entry);
+    enqueue({op:'insert',id:entry.id,row:entryToRow(entry,cat)});
+  }
+  saveLocal(); closeSheet('edit-sheet');
+  if(currentTab===cat)renderResults(cat);
+  if($('detail-sheet').open)renderDetail();
+  toast(old?'Saved':'Added '+title);
+  if(cat!=='avn')fillPosters();
+}
+function change(cat,id,entryFields,rowFields){
+  var e=find(cat,id); if(!e)return;
+  Object.assign(e,entryFields); enqueue({op:'patch',id:id,fields:rowFields||entryFields}); saveLocal();
+  if(currentTab===cat)renderResults(cat);
+}
+function quickRate(cat,id,r){change(cat,id,{rating:r});}
+function toggleFavourite(cat,id){var e=find(cat,id);if(e)change(cat,id,{favourite:!e.favourite});}
+function togglePlatinum(id){var e=find('games',id);if(e)change('games',id,{platinum:!e.platinum});}
+function deleteEntry(cat,id){
+  var i=data[cat].findIndex(function(e){return e.id===id;}); if(i<0)return;
+  var e=data[cat].splice(i,1)[0];
+  enqueue({op:'delete',id:id}); saveLocal(); renderSection(currentTab);
+  toast('Deleted '+e.title,false,'Undo',function(){
+    if(find(cat,id))return;
+    data[cat].splice(Math.min(i,data[cat].length),0,e);
+    enqueue({op:'insert',id:id,row:entryToRow(e,cat)}); saveLocal(); renderSection(currentTab);
+  });
+}
+
+// ---- filters ----
+function renderFilters(){
+  var cat=currentTab, v=view[cat], n={};
+  data[cat].forEach(function(e){(e.tags||[]).forEach(function(t){n[t]=(n[t]||0)+1;});});
+  var tags=Object.keys(n).sort(function(a,b){return n[b]-n[a]||a.localeCompare(b);});
+  function group(name,list){return list.length?'<h3>'+name+'</h3><div class="chips">'+list.map(function(t){return '<button class="chip" data-ftag="'+esc(t)+'" aria-pressed="'+(v.tag===t)+'">'+esc(t)+' <i>'+n[t]+'</i></button>';}).join('')+'</div>':'';}
+  $('filter-body').innerHTML='<h3 style="margin-top:0">Sort by</h3><div class="chips" role="radiogroup" aria-label="Sort by">'+Object.keys(SORTS).map(function(k){return '<button class="chip" role="radio" data-sort="'+k+'" aria-checked="'+(v.sort===k)+'">'+SORTS[k]+'</button>';}).join('')+'</div>'
+    +group('Genre',tags.filter(function(t){return FRANCHISE_TAGS.indexOf(t)<0;}))+group('Franchise',tags.filter(function(t){return FRANCHISE_TAGS.indexOf(t)>-1;}));
+  var c=visible(cat).length; $('filter-done').textContent='Show '+c+(c===1?' title':' titles');
+}
+
+// ---- insights ----
+function renderInsights(){
+  var all=[]; MAIN.forEach(function(c){all=all.concat(data[c]);});
+  if(!all.length){$('insights').innerHTML=hasLoaded?'<div class="empty"><h2>Nothing to count yet</h2><p>Add a few titles and your totals appear here.</p></div>':'';return;}
+  var done=all.filter(function(e){return e.status==='completed';}).length, fav=all.filter(function(e){return e.favourite;}).length;
+  function avg(l){l=l.filter(function(e){return e.rating>0;});return l.length?Math.round(l.reduce(function(s,e){return s+e.rating;},0)/l.length*10)/10:0;}
+  function count(list){var n={};all.forEach(function(e){(e.tags||[]).forEach(function(t){if(list.indexOf(t)>-1)n[t]=(n[t]||0)+1;});});return Object.keys(n).sort(function(a,b){return n[b]-n[a];}).map(function(t){return [t,n[t]];});}
+  function chart(name,rows,max){
+    if(!rows.length)return '';
+    max=max||Math.max.apply(null,rows.map(function(r){return r[1];}))||1;
+    return '<section><h2>'+name+'</h2>'+rows.map(function(r){return '<div class="bar"><span>'+esc(r[0])+'</span><i style="width:'+Math.max(1,r[1]/max*100)+'%"></i><span>'+(r[1]||'–')+'</span></div>';}).join('')+'</section>';
+  }
+  $('insights').innerHTML='<p class="sum">'+done+' of '+all.length+' finished</p><p class="sum-sub">That is '+Math.round(done/all.length*100)+'% of everything you have logged. You rate '+avg(all)+' out of 5 on average, and '+fav+(fav===1?' title is a favourite':' titles are favourites')+'.</p><div class="charts">'
+    +chart('How many of each',MAIN.map(function(c){return [CAT[c].name,data[c].length];}))
+    +chart('Average rating, out of 5',MAIN.map(function(c){return [CAT[c].name,avg(data[c])];}),5)
+    +chart('Top genres',count(GENRE_TAGS).slice(0,8))+chart('Top franchises',count(FRANCHISE_TAGS).slice(0,6))+'</div>';
+}
+
+// ---- private section ----
+var pinBuffer='', pinMode='', pinFirst='';
+function pinSay(t,err){$('pin-title').textContent=t;$('pin-error').textContent=err||'';pinBuffer='';pinDots();}
+function pinDots(){$('pin-dots').querySelectorAll('span').forEach(function(s,i){s.className=i<pinBuffer.length?'filled':'';});}
+function handleLock(){
+  closeSheet('menu-sheet');
+  if(avnUnlocked){avnUnlocked=false;if(currentTab==='avn')switchTab('movies');else renderTabs();return;}
+  pinMode=lsGet('avn-pin')?'unlock':'set';
+  pinSay(pinMode==='unlock'?'Enter your PIN':'Choose a 4-digit PIN'); openSheet('pin-sheet');
+}
+function pinInput(d){
+  if(pinBuffer.length>=4)return;
+  pinBuffer+=d; pinDots();
+  if(pinBuffer.length===4)setTimeout(pinCheck,150);
+}
+function pinCheck(){
+  if(pinMode==='unlock'){if(pinBuffer!==lsGet('avn-pin')){pinSay('Enter your PIN','That PIN is not right. Try again.');return;}}
+  else if(pinMode==='set'){pinFirst=pinBuffer;pinMode='confirm';pinSay('Enter it again');return;}
+  else{
+    if(pinBuffer!==pinFirst){pinMode='set';pinSay('Choose a 4-digit PIN','Those two did not match.');return;}
+    lsSet('avn-pin',pinBuffer);
+  }
+  avnUnlocked=true; closeSheet('pin-sheet'); switchTab('avn');
+}
+$('pin-pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(function(d){return d?'<button data-pin="'+d+'"'+(d==='⌫'?' aria-label="Delete"':'')+'>'+d+'</button>':'<span></span>';}).join('');
+
+// ---- messages ----
+function toast(msg,bad,label,fn){
+  var old=document.querySelector('.toast'); if(old)old.remove();
+  var t=document.createElement('div'); t.className='toast'+(bad?' bad':''); t.setAttribute('role','status'); t.textContent=msg;
+  if(label){var b=document.createElement('button');b.textContent=label;b.onclick=function(){t.remove();fn();};t.appendChild(b);}
+  (document.querySelector('dialog[open]')||document.body).appendChild(t);
+  setTimeout(function(){t.remove();},label?7000:3600);
+}
+var lastErrorToast=0;
+function showSaveError(){
+  if(Date.now()-lastErrorToast<30000)return; // background retries shouldn't nag
+  lastErrorToast=Date.now();
+  toast(memOutbox?'Not synced, and this device is out of storage. Keep the app open.':'Not synced yet. Saved on this device and will retry.',true);
+}
+
+// ---- taps ----
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('button'); if(!t){if(ev.target.tagName==='DIALOG')ev.target.close();return;}
+  var d=t.dataset, v=view[currentTab];
+  if(d.tab)switchTab(d.tab);
+  else if(d.open!==undefined)openDetail(currentTab,d.open,t);
+  else if(d.status){v.status=d.status;renderResults(currentTab);}
+  else if('untag' in d){v.tag='';renderResults(currentTab);}
+  else if('add' in d)openModal(currentTab,null);
+  else if('reset' in d){view[currentTab]={status:'all',tag:'',search:'',sort:v.sort};$('search').value='';renderResults(currentTab);}
+  else if(d.ftag){v.tag=v.tag===d.ftag?'':d.ftag;renderFilters();renderResults(currentTab);}
+  else if(d.sort){v.sort=d.sort;renderFilters();renderResults(currentTab);}
+  else if(d.tagged){v.tag=d.tagged;v.status='all';closeSheet('detail-sheet');renderResults(currentTab);}
+  else if(d.pin){if(d.pin==='⌫'){pinBuffer=pinBuffer.slice(0,-1);pinDots();}else pinInput(d.pin);}
+  else if(d.s){form.status=d.s;$('f-status').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-checked',b===t);});}
+  else if(d.tag){var i=form.tags.indexOf(d.tag);if(i>-1)form.tags.splice(i,1);else form.tags.push(d.tag);t.setAttribute('aria-pressed',i<0);}
+  else if(d.act==='edit')openModal(detail.cat,detail.id);
+  else if(d.act==='fav'){toggleFavourite(detail.cat,detail.id);renderDetail();}
+  else if(d.act==='plat'){togglePlatinum(detail.id);renderDetail();}
+  else if(d.act==='poster')openPosterPicker();
+  else if(d.poster)choosePoster(d.poster);
+  else if(d.act==='del'){closeSheet('detail-sheet');deleteEntry(detail.cat,detail.id);}
+  if('close' in d){var s=t.closest('dialog');if(s)s.close();}
+});
+$('search').oninput=function(){view[currentTab].search=this.value;renderResults(currentTab);};
+$('add-btn').onclick=function(){openModal(currentTab,null);};
+$('view-btn').onclick=function(){layout=layout==='list'?'posters':'list';lsSet('ahmads-vault-view',layout);renderResults(currentTab);};
+$('filter-btn').onclick=function(){renderFilters();openSheet('filter-sheet');};
+$('filter-clear').onclick=function(){var v=view[currentTab];v.tag='';v.sort='added';v.status='all';renderFilters();renderResults(currentTab);};
+$('edit-form').onsubmit=function(ev){ev.preventDefault();saveEntry();};
+$('sync-status').onclick=syncTap;
+$('pp-find').onsubmit=function(ev){ev.preventDefault();searchPosters();};
+$('pp-paste').onsubmit=function(ev){
+  ev.preventDefault(); var u=$('pp-link').value.trim();
+  if(!/^https:\/\/\S+$/.test(u)){toast('Paste a picture link that starts with https://',true);return;}
+  choosePoster(u);
+};
+$('pp-drawn').onclick=function(){choosePoster('drawn');};
+$('menu-btn').onclick=function(){openSheet('menu-sheet');};
+$('export-btn').onclick=exportData;
+$('import-btn').onclick=function(){$('import-input').click();};
+$('import-input').onchange=function(ev){closeSheet('menu-sheet');importData(ev);};
+$('lock-btn').onclick=handleLock;
+$('signout-btn').onclick=async function(){
+  await flush(); var n=getOutbox().length;
+  if(n&&!confirm(n+' change'+(n===1?' has':'s have')+' not synced yet. They stay on this device and send when you sign in again.\n\nSign out anyway?'))return;
+  closeSheet('menu-sheet'); authSignOut();
+};
+// Coming back after a while: pick up changes made on your other device.
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden&&!anySheet()&&!getOutbox().length&&cloudState==='ok'&&Date.now()-lastLoad>300000)loadAll().then(fillPosters);
+});
+
+renderTabs(); renderSection(currentTab); loadAll().then(fillPosters);
 </script>
 </body>
 </html>
