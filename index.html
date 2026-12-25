@@ -725,10 +725,13 @@ function poster(e,cat,named){
 // The drawn poster stays underneath, so it shows while loading, offline, or if nothing is found.
 // ============================================================
 var WIKI='https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages%7Cdescription&piprop=thumbnail&pithumbsize=500&pilicense=any&pilimit=50';
-var LS_POSTERS='ahmads-vault-posters', posterColumn=false, filling=false, fillAgain=false;
+var LS_POSTERS='ahmads-vault-posters2', posterColumn=false, filling=false, fillAgain=false;
 var posters=(function(){try{return JSON.parse(lsGet(LS_POSTERS))||{};}catch(e){return {};}})();
 // Nicknames and remakes: your title on the left, the exact article on the right.
-var EXACT={games:{
+var EXACT={movies:{"heart of the beat": "Heart of the Beast", "the uprising": "The Uprising (2026 film)", "primetime": "Primetime (film)", "mayday": "Mayday (2026 film)", "resident evil": "Resident Evil (2026 film)", "lord of the rings the return of the king": "The Lord of the Rings: The Return of the King", "lord of the rings the two towers": "The Lord of the Rings: The Two Towers", "lord of the rings fellowship of the ring": "The Lord of the Rings: The Fellowship of the Ring", "masters of the universe": "Masters of the Universe (2026 film)", "insidious": "Insidious (film)", "1917": "1917 (2019 film)", "cold storage": "Cold Storage (film)", "the furious": "The Furious", "spider man brand new day": "Spider-Man: Brand New Day", "nightcrawler": "Nightcrawler (film)", "minions and monsters": "Minions & Monsters", "the conjuring the devil made me do it": "The Conjuring: The Devil Made Me Do It", "the gorge": "The Gorge (film)", "hereditary": "Hereditary (film)", "dunkirk": "Dunkirk (2017 film)", "the revenant": "The Revenant (2015 film)", "sisu road to revenge": "Sisu: Road to Revenge", "the rip": "The Rip (film)", "prisoners": "Prisoners (2013 film)", "the odyssey": "The Odyssey (2026 film)", "tuner": "Tuner (film)", "the long walk": "The Long Walk (2025 film)", "project hail mary": "Project Hail Mary (film)", "backrooms": "Backrooms (film)", "obsession": "Obsession (2025 film)", "rush hour": "Rush Hour (1998 film)", "hitman 2023": "Hit Man (2023 film)", "john wick 4": "John Wick: Chapter 4", "john wick 3": "John Wick: Chapter 3 – Parabellum", "john wick 2": "John Wick: Chapter 2", "john wick": "John Wick (film)", "jurrasic world dominion": "Jurassic World Dominion", "jurassic world fallen kingdom": "Jurassic World: Fallen Kingdom", "jurassic world 2015": "Jurassic World", "damsel": "Damsel (2024 film)", "morbius": "Morbius (film)", "luther the fallen sun": "Luther: The Fallen Sun", "witcher sirens of the deep": "The Witcher: Sirens of the Deep", "the invitation": "The Invitation (2022 film)", "demon city": "Demon City (film)", "back in action": "Back in Action (2025 film)", "the grey man": "The Gray Man (2022 film)", "the dark tower": "The Dark Tower (2017 film)", "warriors of the future": "Warriors of Future", "the electric state": "The Electric State (film)", "togo": "Togo (film)", "interstellar": "Interstellar (film)", "predator badlands": "Predator: Badlands", "ballerina": "Ballerina (2025 film)", "thrash": "Thrash (film)", "the magnificent seven": "The Magnificent Seven (2016 film)", "65 million years ago": "65 (film)", "the meg 2": "Meg 2: The Trench", "alien": "Alien (film)", "sisu": "Sisu (film)", "the great wall": "The Great Wall (2016 film)", "warcraft": "Warcraft (film)", "bee keeper": "The Beekeeper (2024 film)", "avatar 2009": "Avatar (2009 film)", "tenent": "Tenet", "black phone": "The Black Phone", "the batman": "The Batman (film)", "mortal kombat ii": "Mortal Kombat II (film)", "mortal kombat": "Mortal Kombat (2021 film)", "creed 3": "Creed III", "creed": "Creed (film)", "in to the gray": "In the Grey", "avengers doomsday": "Avengers: Doomsday", "dune ii": "Dune: Part Two", "dune": "Dune (2021 film)", "the end of oak street": "The End of Oak Street", "strange darling": "Strange Darling", "in the grey": "In the Grey", "django unchained": "Django Unchained", "mickey 17": "Mickey 17", "evil dead rise": "Evil Dead Rise", "scream vi": "Scream VI", "blade runner 2049": "Blade Runner 2049", "the dark knight rises": "The Dark Knight Rises", "the dark knight": "The Dark Knight", "batman begins": "Batman Begins", "marty supreme": "Marty Supreme", "fear below": "Fear Below", "the black demon": "The Black Demon", "creed ii": "Creed II", "dracula untold": "Dracula Untold", "geostorm": "Geostorm", "spenser confidential": "Spenser Confidential", "outside the wire": "Outside the Wire", "the meg": "The Meg", "no way up": "No Way Up", "snow white and the huntsman": "Snow White and the Huntsman", "black phone 2": "Black Phone 2", "the super mario galaxy movie": "The Super Mario Galaxy Movie", "inception": "Inception"},
+series:{"squid games": "Squid Game season 1", "arrow": "Arrow season 1", "house of dragons": "House of the Dragon season 1", "a knight of the seven kingdoms": "Tales of Dunk and Egg", "squid games s3": "Squid Game season 3", "squid games season 2": "Squid Game season 2"},
+anime:{"chainsaw man reze arc": "Chainsaw Man – The Movie: Reze Arc", "sentenced to be a hero": "Sentenced to Be a Hero", "gintama": "Gintama", "yomi no tsugai": "Daemons of the Shadow Realm", "burn the witch": "Burn the Witch (manga)", "hells paradise s1": "Hell's Paradise: Jigokuraku", "hells paradise s2": "Hell's Paradise: Jigokuraku"},
+games:{
   'until dawn':'Until Dawn','control':'Control (video game)','gta san andreas':'Grand Theft Auto: San Andreas','gta vice city':'Grand Theft Auto: Vice City','gta iii':'Grand Theft Auto III',
   'dawn of the blood walker':'The Blood of Dawnwalker','a plague tale innocence':'A Plague Tale: Innocence','the wolf among us':'The Wolf Among Us','detroit become human':'Detroit: Become Human',
   'resident evil 2':'Resident Evil 2 (2019 video game)','resident evil 3':'Resident Evil 3 (2020 video game)','resident evil 4':'Resident Evil 4 (2023 video game)','resident evil 8':'Resident Evil Village','resident evil 9':'Resident Evil Requiem',
@@ -745,16 +748,38 @@ var ROMAN={ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10};
 
 function plain(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
 function words(s){return plain(s).split(' ').map(function(w){return ROMAN[w]?String(ROMAN[w]):w;}).filter(function(w){return w&&!/^(the|a|an|of|and)$/.test(w);});}
+async function wikiJson(q){
+  for(var wait=4000;;wait*=2){
+    var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},15000), r;
+    try{r=await fetch(WIKI+q,{signal:ctl.signal,referrerPolicy:'no-referrer'});}finally{clearTimeout(timer);}
+    if(r.ok)return (await r.json()).query||{};
+    if((r.status!==429&&r.status<500)||wait>40000)throw new Error('HTTP '+r.status);
+    await new Promise(function(f){setTimeout(f,Math.max(wait,(+r.headers.get('Retry-After')||0)*1000));}); // asked to slow down
+  }
+}
+function wikiPage(p){ // only real cover art: skip pages with no picture, or with a wide logo
+  var t=p&&p.thumbnail;
+  return t&&/^https:\/\/upload\.wikimedia\.org\//.test(t.source)&&t.height>=t.width*.95?{title:p.title,about:p.description||'',url:t.source.split('?')[0]}:null;
+}
 async function wiki(q){
-  var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},15000);
-  try{
-    var r=await fetch(WIKI+q,{signal:ctl.signal,referrerPolicy:'no-referrer'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    var j=await r.json();
-    return ((j.query&&j.query.pages)||[]).filter(function(p){return p.thumbnail&&/^https:\/\/upload\.wikimedia\.org\//.test(p.thumbnail.source);})
-      .sort(function(a,b){return (a.index||0)-(b.index||0);})
-      .map(function(p){return {title:p.title,about:p.description||'',url:p.thumbnail.source.split('?')[0]};});
-  }finally{clearTimeout(timer);}
+  return ((await wikiJson(q)).pages||[]).sort(function(a,b){return (a.index||0)-(b.index||0);}).map(wikiPage).filter(Boolean);
+}
+// Looks up exact article names, 50 per request. Gives back {name asked for: page}.
+async function wikiTitles(names){
+  var out={};
+  for(var i=0;i<names.length;i+=50){
+    var part=names.slice(i,i+50), q=await wikiJson('&titles='+encodeURIComponent(part.join('|'))), hop={}, by={};
+    (q.normalized||[]).concat(q.redirects||[]).forEach(function(h){hop[h.from]=h.to;});
+    (q.pages||[]).forEach(function(p){by[p.title]=wikiPage(p);});
+    part.forEach(function(n){var t=n;for(var k=0;k<3&&hop[t]&&hop[t]!==t;k++)t=hop[t];if(by[t])out[n]=by[t];});
+  }
+  return out;
+}
+// "Reacher S 4", "Loki Season 2" -> the show and its season number
+function season(title){var m=/^(.*\S)\s+(?:s|season)\s*(\d{1,2})$/i.exec(title.trim());return m?{show:m[1],n:+m[2]}:null;}
+function exactName(cat,title){
+  var x=EXACT[cat]&&EXACT[cat][plain(title)]; if(x)return x;
+  var s=(cat==='series'||cat==='anime')&&season(title); return s?s.show+' season '+s.n:'';
 }
 function wikiSearch(text){return wiki('&generator=search&gsrlimit=12&gsrsearch='+encodeURIComponent(text));}
 function pickPoster(cat,title,pages){
@@ -778,6 +803,7 @@ function pickPoster(cat,title,pages){
   return best;
 }
 async function findPoster(cat,title){
+  var s=(cat==='series'||cat==='anime')&&season(title); if(s)title=s.show; // no poster for that season: use the show's
   var hit=pickPoster(cat,title,await wikiSearch(title+' '+KIND[cat].hint));
   if(!hit)hit=pickPoster(cat,title,await wikiSearch(title));
   return hit?hit.url:'none '+Date.now();
@@ -812,17 +838,17 @@ async function fillPosters(){
     var order=MAIN.slice().sort(function(a,b){return (b===currentTab)-(a===currentTab);}), todo=[], pinned={};
     order.forEach(function(c){data[c].forEach(function(e){
       var v=posterValue(e);
-      if(!v){var x=EXACT[c]&&EXACT[c][plain(e.title)];if(x)(pinned[x]=pinned[x]||[]).push(e.id);todo.push([c,e.id,e.title]);}
+      if(!v){var x=exactName(c,e.title);if(x)(pinned[x]=pinned[x]||[]).push([c,e.id,e.title]);todo.push([c,e.id,e.title]);}
       else if(posterColumn&&!e.poster&&!/^none/.test(v))setPoster(e,v); // found before the database had room for posters
     });});
-    var names=Object.keys(pinned);
-    if(names.length)(await wiki('&titles='+encodeURIComponent(names.join('|')))).forEach(function(p){(pinned[p.title]||[]).forEach(function(id){var e=find('games',id);if(e)setPoster(e,p.url);});});
+    var names=Object.keys(pinned), exact=names.length?await wikiTitles(names):{};
+    names.forEach(function(n){if(exact[n])pinned[n].forEach(function(t){var e=find(t[0],t[1]);if(e&&e.title===t[2]&&!posterValue(e))setPoster(e,exact[n].url);});});
     for(var i=0;i<todo.length;i++){
       var e=find(todo[i][0],todo[i][1]); if(!e||posterValue(e))continue;
       var url=await findPoster(todo[i][0],todo[i][2]);
       e=find(todo[i][0],todo[i][1]); // it may have been edited or deleted while we looked
       if(e&&e.title===todo[i][2]&&!posterValue(e))setPoster(e,url);
-      await new Promise(function(r){setTimeout(r,200);});
+      await new Promise(function(r){setTimeout(r,700);});
     }
     if(todo.length)saveLocal();
   }catch(err){broke=true;} // offline or busy: carries on next time the Vault opens
@@ -1156,7 +1182,7 @@ $('export-btn').onclick=exportData;
 $('import-btn').onclick=function(){$('import-input').click();};
 $('import-input').onchange=function(ev){closeSheet('menu-sheet');importData(ev);};
 $('lock-btn').onclick=handleLock;
-lsDel('ap-session'); // left over from the short-lived sign-in
+lsDel('ap-session'); lsDel('ahmads-vault-posters'); // left over from earlier versions
 // Coming back after a while: pick up changes made on your other device.
 document.addEventListener('visibilitychange',function(){
   if(!document.hidden&&!anySheet()&&!getOutbox().length&&cloudState==='ok'&&Date.now()-lastLoad>300000)loadAll().then(fillPosters);
