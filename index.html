@@ -399,7 +399,7 @@ body{position:relative}html{background:var(--edge)}
   <p id="tmdb-now" style="margin:0 0 14px"></p>
   <form id="tmdb-form"><div class="pp-row"><input class="search" id="tmdb-key" type="password" aria-label="Your TMDB key" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"/><button class="btn gold" id="tmdb-save">Save</button></div><p id="tmdb-say" role="alert" style="min-height:24px;margin:10px 0 0"></p></form>
   <div class="acts" style="margin-top:8px"><button class="btn" id="tmdb-off">Stop using TMDB</button></div>
-  <p style="margin:22px 0 0;font-size:14px;opacity:.8">Posters from TMDB (themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  <p style="margin:22px 0 0;font-size:14px;opacity:.8">Anime covers come from AniList and game covers from Steam, with no key. Film and series posters come from TMDB (themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 </div></dialog>
 
 <dialog id="look-sheet" aria-labelledby="look-h"><div class="sheet">
@@ -1095,17 +1095,17 @@ document.addEventListener('error',function(ev){if(ev.target.tagName==='IMG')ev.t
 // ============================================================
 // BETTER POSTERS (TMDB). Needs a free TMDB key, pasted once into Menu > Film posters.
 // The key stays on this device: it is never put in this page or in the database.
-// Films, series and anime only. Games keep Wikipedia, and the private section is never looked up.
+// Films and series only. Anime and games have their own sources below, and the private section is never looked up.
 // Posters you chose yourself always win, and the Wikipedia one stays as the spare.
 // ============================================================
-var LS_TMDB='ahmads-vault-tmdb-key', LS_BETTER='ahmads-vault-posters-tmdb', LS_PICKED='ahmads-vault-posters-picked', TMDB_CATS=['movies','series','anime'];
+var LS_TMDB='ahmads-vault-tmdb-key', LS_BETTER='ahmads-vault-posters-tmdb', LS_PICKED='ahmads-vault-posters-picked', TMDB_CATS=['movies','series'];
 var better=lsObj(LS_BETTER), picked=lsObj(LS_PICKED), tmdbBad=false;
 function lsObj(k){try{return JSON.parse(lsGet(k))||{};}catch(e){return {};}}
 function tmdbKey(){return lsGet(LS_TMDB)||'';}
 function tmdbFresh(e){var b=better[e.id];return b&&b.t===e.title&&Date.now()-b.at<(b.u?150:7)*864e5?b:null;} // look again now and then
 function betterUrl(e,old){
-  if(!tmdbKey()||picked[e.id]||(old&&!/^none /.test(old)&&!/^https:\/\/upload\.wikimedia\.org\//.test(old)))return '';
-  var b=better[e.id];return b&&b.t===e.title?b.u:'';
+  if(picked[e.id]||(old&&!/^none /.test(old)&&!/^https:\/\/upload\.wikimedia\.org\//.test(old)))return '';
+  var b=better[e.id];return b&&b.t===e.title&&(tmdbKey()||!/image\.tmdb\.org/.test(b.u))?b.u:'';
 }
 async function tmdb(path,args,key){
   key=key||tmdbKey();var long=key.length>40, q=new URLSearchParams(args||{});if(!long)q.set('api_key',key);
@@ -1151,6 +1151,93 @@ async function tmdbPoster(cat,title){
   if(s&&hit.tv){var one=await tmdb('tv/'+hit.id+'/season/'+s.n);if(one.poster_path)return tmdbPic(one.poster_path);}
   return tmdbPic(hit.pic);
 }
+// ---- game covers from Steam, anime covers from AniList (no key needed) ----
+var ART='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/', TALL='/library_600x900_2x.jpg';
+// your titles -> Steam's number for the game. The newest games also need Steam's folder name.
+var STEAM={'dark souls 2 scholar of the first sin':335300,'dark souls 3':374320,'resident evil 8':1196590,'resident evil 4':2050650,'resident evil 3':952060,'resident evil 2':883710,'cyberpunk 2077':1091500,'assassins creed mirage':3035570,'assassins creed shadows':3159330,'god of war 2018':1593500,'forza horizon 4':1293830,'forza horizon 5':1551360,'ghost of tsushima':2215430,'dark souls':570940,'detroit become human':1222140,'the wolf among us':250320,'subnautica 2':1962700,'a plague tale innocence':752590,'gta iii':1546970,'gta vice city':1546990,'gta san andreas':1547000,'control':870780,'until dawn':2172010,
+  '007':'3768760/1159a696d257cbeb3f4479be3466cfba2ae938a0/library_600x900_2x.jpg','resident evil 9':'3764200/ed3b2cae7d15f598f41006f5f1e605ec5517b5e4/library_capsule_2x.jpg','forza horizon 6':'2483190/711e39803402def82a90e1f31578c64744f952f3/library_capsule_2x.jpg','lego batman':'2215200/f40c725261e949ef758d80bb067d09794635927e/library_capsule_2x.jpg','dawn of the blood walker':'3751260/82769ab631e6e68b4a38bbba9fb5b74eb0d7db8d/library_capsule_2x.jpg'};
+// your titles -> AniList's number for that exact season
+var ANI={'burn the witch':116673,'hells paradise s1':128893,'hells paradise s2':166613,'yomi no tsugai':195600,'sakamoto days s1':177709,'sakamoto days s2':184237,'gintama':918,'sentenced to be a hero':167152,'fire force s1':105310,'fire force s 2':114236,'fire force s 3':149118,'chainsaw man reze arc':171627};
+var COVER_V=3;
+function sameNumbers(a,b){var f=function(l){return l.filter(function(w){return /^\d+$/.test(w);}).sort().join();};return f(a)===f(b);}
+function alike(a,b){a=words(a);b=words(b);return a.length&&b.length?2*a.filter(function(w){return b.indexOf(w)>-1;}).length/(a.length+b.length):0;}
+async function getJson(url,opt,again){
+  var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},15000);
+  try{
+    var r=await fetch(url,Object.assign({signal:ctl.signal,referrerPolicy:'no-referrer'},opt||{}));if(r.ok)return await r.json();
+    if(r.status!==429||again>2)throw new Error('HTTP '+r.status);
+  }finally{clearTimeout(timer);}
+  await new Promise(function(f){setTimeout(f,again?35000:12000);}); // asked to slow down
+  return getJson(url,opt,(again||0)+1);
+}
+async function aniAsk(parts){
+  var j=await getJson('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:'query{'+parts.join(' ')+'}'})});
+  return j.data||{};
+}
+var ANI_WANT='{id title{romaji english} synonyms seasonYear format popularity coverImage{extraLarge}}';
+function aniPart(i,title,many){
+  var id=!many&&ANI[plain(title)], s=season(title);
+  return 'a'+i+':Page(perPage:'+(id?1:20)+'){media('+(id?'id:'+id:'search:'+JSON.stringify(s&&!many?s.show:title)+',isAdult:false')+',type:ANIME)'+ANI_WANT+'}';
+}
+function aniNames(m){return [m.title.english,m.title.romaji].concat(m.synonyms||[]).filter(Boolean);}
+function aniSeason(m){
+  var n=1;[m.title.english,m.title.romaji].forEach(function(t){var x=/\bseason (\d+)|\b(\d+)(?:st|nd|rd|th) season/i.exec(t||'')||/\b(II|III|IV|V)$/.exec(t||'');if(x)n=Math.max(n,+(x[1]||x[2])||ROMAN[String(x[1]).toLowerCase()]||1);});return n;
+}
+function aniPic(m){var u=m&&m.coverImage&&m.coverImage.extraLarge||'';return /^https:\/\/s4\.anilist\.co\//.test(u)?u:'';}
+function aniBest(title,list){
+  if(ANI[plain(title)])return aniPic(list[0]);
+  var s=season(title), show=s?s.show:title, n=s?s.n:1, best=null, top=.66;
+  list.forEach(function(m){
+    if(/MUSIC|SPECIAL/.test(m.format||'')||aniSeason(m)!==n||!aniPic(m))return;
+    var like=Math.max.apply(0,aniNames(m).map(function(t){return alike(show,t.replace(/\b(season \d+|\d+(st|nd|rd|th) season)\b/i,''));}));
+    if(like<.66)return;var score=like+Math.log10((m.popularity||0)+1)*.04;if(score>top){top=score;best=m;}
+  });
+  return aniPic(best);
+}
+function picWorks(u){return new Promise(function(r){var m=new Image();m.referrerPolicy='no-referrer';m.onload=function(){r(m.naturalHeight>m.naturalWidth);};m.onerror=function(){r(false);};m.src=u;setTimeout(function(){r(false);},12000);});}
+// a game that is not in the list above: Wikidata knows its Steam number
+async function steamFind(text,most){
+  var api='https://www.wikidata.org/w/api.php?format=json&origin=*&', name=text.replace(/\s*\([^)]*\)/g,'');
+  var q=(await getJson(api+"action=query&list=search&srlimit=12&srsearch="+encodeURIComponent(name+" haswbstatement:P1733"))).query, ids=((q&&q.search)||[]).map(function(p){return p.title;});
+  if(!ids.length)return [];
+  var c=(await getJson(api+"action=wbgetentities&languages=en%7Cmul&props=labels%7Caliases%7Cdescriptions%7Cclaims%7Csitelinks&ids="+ids.join("%7C"))).entities||{}, out=[];
+  var l=ids.map(function(id){
+    var e=c[id]||{}, lab=e.labels||{}, main=(lab.en||lab.mul||{}).value||"", names=[main].concat((e.aliases||{}).en||[],(e.aliases||{}).mul||[]).map(function(a){return a.value||a;}).filter(Boolean);
+    var like=Math.max.apply(0,names.map(function(a){return sameNumbers(words(a),words(name))?alike(a,name):0;}).concat(0));
+    return {q:id,name:main||name,about:((e.descriptions||{}).en||{}).value||"",like:like,score:like+(plain(main)===plain(name)?.3:0)+Math.log10(Object.keys(e.sitelinks||{}).length+1)*.15};
+  }).filter(function(p){return p.like>=.66&&!/soundtrack|expansion|downloadable/i.test(p.about);}).sort(function(a,b){return b.score-a.score;}).slice(0,most);
+  await Promise.all(l.map(async function(p,i){
+    var ids=((c[p.q]||{}).claims||{}).P1733||[];
+    for(var k=0;k<Math.min(3,ids.length);k++){var v=ids[k].mainsnak.datavalue, u=v&&/^\d+$/.test(v.value)?ART+v.value+TALL:'';if(u&&await picWorks(u)){out[i]={title:p.name+(p.about?' ('+(/\d{4}/.exec(p.about)||[''])[0]+')':'').replace(' ()',''),url:u};return;}}
+  }));
+  return out.filter(Boolean);
+}
+async function gameCover(title){
+  var x=STEAM[plain(title)];if(x)return ART+(typeof x==='number'?x+TALL:x);
+  var l=await steamFind(EXACT.games[plain(title)]||title,2);return l.length?l[0].url:'';
+}
+function keepBetter(t,u){ // t: [section, id, title]
+  var e=find(t[0],t[1]);if(!e||e.title!==t[2])return; // edited or deleted while we looked
+  var was=posterUrl(e);better[e.id]={t:t[2],u:u,at:Date.now(),v:COVER_V};lsSet(LS_BETTER,JSON.stringify(better));
+  if(posterUrl(e)!==was)repaintPoster(e);
+}
+async function fillCovers(){
+  var need=function(c){return data[c].filter(function(e){var b=tmdbFresh(e);return !picked[e.id]&&posters[e.id]!=='drawn'&&!(b&&b.v===COVER_V);}).map(function(e){return [c,e.id,e.title];});};
+  var anime=async function(){
+    for(var l=need('anime');l.length;){
+      var part=l.splice(0,8), r=await aniAsk(part.map(function(t,i){return aniPart(i,t[2]);}));
+      for(var i=0;i<part.length;i++){
+        var u=aniBest(part[i][2],(r['a'+i]||{}).media||[]);
+        if(!u&&tmdbKey()&&!tmdbBad)try{u=await tmdbPoster('anime',part[i][2]);}catch(e){}
+        keepBetter(part[i],u);
+      }
+      if(l.length)await new Promise(function(f){setTimeout(f,2500);});
+    }
+  };
+  var games=async function(){for(var l=need('games');l.length;){var t=l.shift();keepBetter(t,await gameCover(t[2]));}};
+  await Promise.all([anime(),games()].map(function(p){return p.catch(function(){});})); // one site being down never holds up the other
+}
+
 async function fillBetter(){
   if(!tmdbKey()||tmdbBad)return;
   var todo=[];TMDB_CATS.slice().sort(function(a,b){return (b===currentTab)-(a===currentTab);}).forEach(function(c){data[c].forEach(function(e){if(!picked[e.id]&&posters[e.id]!=='drawn'&&!tmdbFresh(e))todo.push([c,e.id,e.title]);});});
@@ -1169,8 +1256,8 @@ async function fillBetter(){
   else if(stop&&!stop.status)throw stop; // offline: carry on next time
 }
 function drawKeySheet(){
-  var on=!!tmdbKey(), n=Object.keys(better).filter(function(k){return better[k].u;}).length;
-  $('tmdb-now').textContent=on?(tmdbBad?'TMDB didn’t accept the key on this device.':'On. '+n+' poster'+(n===1?'':'s')+' found so far.'):'Get newer posters for films, series and anime. Paste your TMDB key once on each device.';
+  var on=!!tmdbKey(), n=Object.keys(better).filter(function(k){return /image\.tmdb\.org/.test(better[k].u);}).length;
+  $('tmdb-now').textContent=on?(tmdbBad?'TMDB didn’t accept the key on this device.':'On. '+n+' poster'+(n===1?'':'s')+' found so far.'):'Get newer posters for films and series. Paste your TMDB key once on each device.';
   $('tmdb-key').value='';$('tmdb-key').placeholder=on?'Paste a new key':'Your TMDB key';$('tmdb-off').hidden=!on;$('tmdb-say').textContent='';
 }
 async function saveKey(ev){
@@ -1181,7 +1268,7 @@ async function saveKey(ev){
   b.disabled=false;if(!lsSet(LS_TMDB,k)){say.textContent='This device is out of storage, so the key couldn’t be saved.';return;}
   tmdbBad=false;closeSheet('tmdb-sheet');closeSheet('menu-sheet');toast('Getting new posters');renderSection(currentTab);fillPosters();
 }
-function dropKey(){lsDel(LS_TMDB);lsDel(LS_BETTER);better={};tmdbBad=false;closeSheet('tmdb-sheet');closeSheet('menu-sheet');renderSection(currentTab);toast('Back to the Wikipedia posters');fillPosters();}
+function dropKey(){lsDel(LS_TMDB);Object.keys(better).forEach(function(k){if(!better[k].u||/image\.tmdb\.org/.test(better[k].u))delete better[k];});lsSet(LS_BETTER,JSON.stringify(better));tmdbBad=false;closeSheet('tmdb-sheet');closeSheet('menu-sheet');renderSection(currentTab);toast('Back to the Wikipedia posters');fillPosters();}
 
 // Quietly fills in whatever is missing, the open section first.
 async function fillPosters(){
@@ -1189,7 +1276,7 @@ async function fillPosters(){
   if(cloudState!=='ok')return;
   filling=true; fillAgain=false; var broke=false;
   try{
-    await fillBetter();
+    await Promise.all([fillCovers(),fillBetter()]);
     var order=MAIN.slice().sort(function(a,b){return (b===currentTab)-(a===currentTab);}), todo=[], pinned={};
     order.forEach(function(c){data[c].forEach(function(e){
       var v=posterValue(e);
@@ -1229,6 +1316,8 @@ async function searchPosters(){
   try{
     var cat=detail.cat, list=[];
     if(tmdbKey()&&!tmdbBad&&TMDB_CATS.indexOf(cat)>-1)try{list=(await tmdbSearch(cat,q.replace(/\s*\(\d{4}\)/,''))).filter(function(m){return m.pic;}).slice(0,12).map(function(m){return {title:m.names[0]+(m.year?' ('+m.year+')':''),url:tmdbPic(m.pic)};});}catch(e){}
+    if(cat==='anime')try{list=((await aniAsk([aniPart(0,q,true)])).a0.media||[]).filter(aniPic).slice(0,12).map(function(m){return {title:(m.title.english||m.title.romaji)+(m.seasonYear?' ('+m.seasonYear+')':''),url:aniPic(m)};});}catch(e){}
+    if(cat==='games')try{var own=await gameCover(q);list=own?[{title:q,url:own}]:[];list=list.concat((await steamFind(q,8)).filter(function(p){return p.url!==own;}));}catch(e){}
     try{list=list.concat(await wikiSearch(q+' '+KIND[cat].hint));}catch(e){if(!list.length)throw e;}
     if(my!==pickToken)return;
     $('pp-results').innerHTML=list.length?list.map(function(p){return '<button type="button" data-poster="'+esc(p.url)+'"><img src="'+esc(p.url)+'" alt="" referrerpolicy="no-referrer"/><span>'+esc(p.title)+'</span></button>';}).join(''):'<p class="meta">Nothing found. Try a shorter title, or paste a picture link below.</p>';
@@ -1308,9 +1397,8 @@ precision highp float;in vec2 q;out vec4 o;uniform float yaw,pit,F,s,f,t,ar,dpx,
 uniform float thick,frz,gold,plat;vec3 gA;
 float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float nn2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+1.),f.x),f.y);}
-vec3 hue(float x){return .5+.5*cos(6.2832*(x+vec3(0.,.33,.67)));}
-// feathers of frost: six-armed flakes, big ones first, small ones filling the gaps
-float fern(vec2 p){float m=0.;for(int i=0;i<3;i++){float K=float(i),s=2.6*pow(1.9,K);vec2 q=p*s+K*5.3+(vec2(nn2(p*2.3+K),nn2(p*2.3+9.+K))-.5)*.5,id=floor(q),f=q-id-.5;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=f-g-(vec2(hh(id+g),hh(id+g+7.7))-.5)*.7;float sz=.55+.45*hh(id+g+1.9),l=length(o)/sz;if(l>1.)continue;float a=atan(o.y,o.x)+hh(id+g+3.3)*6.28;a=abs(mod(a,1.0472)-.5236);vec2 b=l*vec2(cos(a),sin(a));float arm=smoothstep(.045,.0,b.y)*(1.-l);float br=abs(fract((b.x-b.y*.62)*7.5)-.5);float twig=smoothstep(.20,.04,br*.5)*smoothstep(.34*b.x*(1.15-l),.0,b.y)*smoothstep(.02,.10,b.x)*(1.-l);m=max(m,(arm*1.5+twig*1.15)*(1.-.16*K));}}return clamp(m,0.,1.);}
+vec3 hue(float x){return .5+.5*cos(6.2832*(x+vec3(0.,.33,.67)));}vec3 wrm(float g){return mix(vec3(.55,.85,1.),vec3(1.,.70,.28),g);}
+uniform sampler2D N; // real frost: grown with a crystal growth simulation (img/frost.webp: height, then when each part froze)
 #define B vec3(.545,.795,thick)
 #define r0 min(.035,thick*.92)
 
@@ -1328,10 +1416,15 @@ void main(){gA=mix(mix(ga,vec3(.62,.34,.06),gold),vec3(.30,.34,.44),plat*.7);vec
  vec3 nn=nor(p);float fr=.045+.955*pow(1.-max(dot(nn,-d),0.),5.);vec3 c;c.r=look(p,refract(d,nn,1./(1.46-.07*plat))).r;vec4 mid=look(p,refract(d,nn,1./1.49));c.g=mid.g;c.b=look(p,refract(d,nn,1./(1.53+.09*plat))).b;
  vec3 R=reflect(d,nn);vec3 wR=transpose(M)*R;vec3 ev=env(wR);ev=mix(ev,ev*vec3(1.35,.92,.38)*1.3,gold);vec3 rb=hue(dot(wR,vec3(.9,.7,.3))*1.1+t*.05);ev=mix(ev,dot(ev,vec3(.33))*(.5+1.7*rb),plat*.85);c=c*(1.-fr*.85)*1.06+ev*(fr*1.25+.035+.05*plat);c+=plat*rb*.10*pow(max(0.,1.-abs(dot(p.xy,normalize(vec2(.8,.6)))-.9*sin(t*.5))*2.2),3.);c+=gold*vec3(1.,.72,.26)*.16*pow(max(0.,1.-abs(dot(p.xy,normalize(vec2(.8,.6)))-1.3*sin(t*.55))*2.6),3.);
  c+=mix(gA,vec3(1.),.5)*.55*pow(1.-max(dot(nn,-d),0.),2.5);float bev=1.-max(max(abs(nn.x),abs(nn.y)),abs(nn.z));vec3 ec=mix(mix(mix(gA,vec3(1.),.78),vec3(1.,.74,.28)*1.25,gold),.35+1.1*rb,plat);c+=ec*smoothstep(.02,.30,bev)*1.0*(.35+.65*max(0.,dot(transpose(M)*nn,normalize(vec3(-.5,-.7,.5)))));
- // frost races in from the edges, whites the print out, then clears and leaves the rim iced
- if(frz>0.){vec2 fp=p.xy+p.z*vec2(.7,.3);float ed=min(B.x-abs(p.x),B.y-abs(p.y))/B.x;float gr=ed*.70+.26*nn2(fp*4.2)+.20*nn2(fp*13.)+.08*nn2(fp*37.);float cov2=smoothstep(gr,gr+.10,frz*1.55),fe=(cov2>0.&&(frz<.99||ed<.40))?fern(fp*1.35):0.,lip=smoothstep(.085,0.,abs(gr+.03-frz*1.55))*step(frz,.95);
-  float clr=smoothstep(.62,1.,frz),keep=smoothstep(.30,.02,ed+.16*(nn2(fp*6.)-.5))*.62;float am=cov2*mix(1.,keep,clr);float cl=nn2(fp*9.)*.5+nn2(fp*23.)*.5;vec3 fc=mix(mix(vec3(.34,.54,.80),vec3(.94,.98,1.),clamp(fe+cl*.30,0.,1.)),mix(vec3(.62,.26,.015),vec3(1.,.80,.30),clamp(fe+cl*.26,0.,1.)),gold);fc=mix(fc,mix(vec3(.80),hue(fp.x*.8+fp.y*.5+fe*.3),.42)*(.62+.6*fe),plat*.8);
-  c=mix(c,fc,am*mix(.62+.36*fe,.16+.78*fe,clr));c+=lip*(.35+fe)*mix(vec3(.55,.85,1.),vec3(1.,.75,.30),gold)*1.1;c+=step(.985,hh(floor(fp*90.)))*smoothstep(.5,.05,length(fract(fp*90.)-.5))*1.6*am*(.5+.5*sin(t*4.+hh(floor(fp*90.)+2.)*60.))*.8;}
+ // ice creeps in from the edges, bends the print behind it and glints; the middle of the print always stays clear
+ if(frz>0.&&abs(nn.z)>.35){vec2 fu=vec2(p.x/1.09+.5,.5-p.y/1.59),px=vec2(1.6/1024.,1.6/1496.);vec4 Z=texture(N,fu);float cr=length(vec2(min(fu.x,1.-fu.x),min(fu.y,1.-fu.y)*1.46)),stop=mix(.98,.40,smoothstep(.05,.42,cr))+.34*(nn2(fu*7.)-.5),g_=min(frz*1.12,stop),on=smoothstep(g_,g_-.035,Z.g);float h=Z.r*on;
+  if(h>.012){vec2 dh=vec2(texture(N,fu+vec2(px.x,0.)).r-texture(N,fu-vec2(px.x,0.)).r,texture(N,fu-vec2(0.,px.y)).r-texture(N,fu+vec2(0.,px.y)).r)*on;vec3 fn=normalize(nn-vec3(dh*.80,0.)+vec3(nn2(fu*150.)-.5,nn2(fu*150.+40.)-.5,0.)*.10),wn=transpose(M)*fn;
+   vec3 un=look(p,refract(d,fn,1./1.36)).rgb,wh=mix(mix(vec3(.66,.84,1.),vec3(1.,.66,.24),gold),.45+.6*hue(fu.x*.9+fu.y*.6+h*.3+t*.03),plat*.7);
+   vec3 L=normalize(vec3(sin(t*.55)*.95,-.55,.70)),H=normalize(L-rd),L2=normalize(vec3(.8,.5,.45));float k=max(dot(wn,H),0.),df=max(dot(wn,L),0.);
+   float gn=nn2(fu*vec2(420.,613.))*.5+nn2(fu*vec2(170.,248.))*.5,fe=smoothstep(0.,.10,cr);vec3 ic=un*(1.-.42*h)+wh*(.05+.62*smoothstep(.10,.85,h))*(.45+.75*gn)*(.55+.55*df)*mix(1.15,.85,fe);ic+=lamp*max(dot(wn,L2),0.)*.10*h;ic+=mix(wh,vec3(1.),.7)*(pow(k,160.)*1.5+pow(k,24.)*.10);ic+=wh*min(length(dh)*1.1,.5)*.55;
+   vec2 gc=fu*vec2(150.,219.),gi=floor(gc);float gr=hh(gi);ic+=mix(wh,vec3(1.),.7)*step(.93,gr)*smoothstep(.34,.02,length(fract(gc)-.5-(vec2(hh(gi+3.),hh(gi+7.))-.5)*.5))*pow(max(0.,sin(t*(.6+gr)+hh(gi+11.)*60.+yaw*9.)),18.)*3.2;
+   c=mix(c,ic,smoothstep(.012,.30,h)*.96);}
+  c+=smoothstep(.05,0.,abs(Z.g-g_))*step(g_,stop-.004)*Z.r*wrm(gold)*.85;c+=wrm(gold)*.05*smoothstep(.30,0.,cr)*min(1.,frz*1.5);}
  if(!hit)c=mix(gA,vec3(1.),.45)*.5;c=pow(max(c,0.),vec3(1./2.2));o=vec4(c*cov,cov)*f;}`;
   var MV='#version 300 es\nout vec2 q;uniform vec4 b;uniform vec2 r;void main(){vec2 a=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=a*.5+.5;vec2 z=(b.xy+a*b.z)/r;gl_Position=vec4(z.x*2.-1.,1.-z.y*2.,0.,1.);}';
   var MF='#version 300 es\nprecision highp float;in vec2 q;out vec4 o;uniform sampler2D S;uniform float k,f;vec4 at(float n){n=mod(n,64.);vec2 c=vec2(mod(n,8.),floor(n/8.)),u=clamp(q,.01,.99);vec4 a=texture(S,(c+u)/16.);return vec4(a.rgb*a.a,a.a);}void main(){float i=floor(k);o=mix(at(i),at(i+1.),smoothstep(.2,.8,k-i))*f;}';
@@ -1350,29 +1443,46 @@ void main(){vec2 p=q*2.-1.;vec3 c=vec3(0.);float L=length(p),edge=smoothstep(1.,
   float ry=pow(n(dir*3.2+vec2(t*.10,-t*.07)),2.6)*1.6+pow(n(dir*8.-vec2(t*.13,t*.05)),3.)*1.0;float in_=smoothstep(.5,1.6,age);vec3 rc=mix(vec3(1.,.70,.24),hue(a*.4775+L*.25-t*.04)*.75+.25,step(.5,plat));c+=sp*rc*ry*in_*exp(-L*1.5)*edge*1.15;
   float fl=exp(-pow((age-.95)/.20,2.)*(age<.95?1.6:.35))*step(.05,age);c+=mix(mix(tint,vec3(.75,.92,1.),.6),rc,sp*.8)*fl*exp(-L*L*4.2)*(1.0+.8*sp)*edge;
  }else{float sp=max(gold,plat),mist=smoothstep(.0,.5,age)*exp(-max(age-.7,0.)*.62)+.10;float m=n(vec2(p.x*2.4+t*.16,p.y*3.4+t*.10))*.6+n(vec2(p.x*5.-t*.22,p.y*6.+t*.25))*.4;c+=mix(vec3(.62,.84,1.),vec3(1.,.80,.45),gold*.7)*smoothstep(.40,.95,m)*mist*.42*smoothstep(-.10,.52,p.y)*smoothstep(1.,.62,p.y)*edge;
-  for(int i=0;i<3;i++){float K=float(i);vec2 u=p*(5.+3.5*K)+vec2(sin(t*.5+K*2.)*.3,t*(.22+.14*K)*mix(-1.,1.,step(.5,sp))*-1.),id=floor(u),w=fract(u)-.5;float k=h(id+K*13.);float d=length(w-(vec2(k,fract(k*7.3))-.5)*.6);float on=step(mix(.86,.74,sp),k)*(sp>.5?1.:exp(-max(age-1.,0.)*.7)+.12)*smoothstep(.1,.9,age);vec3 dc=mix(vec3(.85,.95,1.),vec3(1.,.78,.36),gold);dc=mix(dc,hue(k*3.)*.7+.3,step(.5,plat));c+=dc*on*(smoothstep(.10,0.,d)+.30*exp(-d*d*60.))*(.35+.65*sin(t*(1.5+3.*k)+k*50.)*sin(t*(1.5+3.*k)+k*50.))*edge*.95*mix(1.,.25+.75*smoothstep(.10,.55,abs(p.x)),sp);}}
+  for(int i=0;i<3;i++){float K=float(i);vec2 u=p*(8.+6.*K)+vec2(sin(t*.5+K*2.)*.3,t*(.22+.14*K)*mix(-1.,1.,step(.5,sp))*-1.),id=floor(u),w=fract(u)-.5;float k=h(id+K*13.);float d=length(w-(vec2(k,fract(k*7.3))-.5)*.6);float on=step(mix(.86,.74,sp),k)*(sp>.5?1.:exp(-max(age-1.,0.)*.7)+.12)*smoothstep(.1,.9,age);vec3 dc=mix(vec3(.85,.95,1.),vec3(1.,.78,.36),gold);dc=mix(dc,hue(k*3.)*.7+.3,step(.5,plat));c+=dc*on*(smoothstep(.060,.005,d)*1.5+.10*exp(-d*d*150.))*(.35+.65*sin(t*(1.5+3.*k)+k*50.)*sin(t*(1.5+3.*k)+k*50.))*edge*.95*mix(1.,.25+.75*smoothstep(.10,.55,abs(p.x)),sp);}}
  o=vec4(pow(max(c,0.),vec3(1./1.6))*f,0.);}`;
+  // ray traced crystal clusters (img/crystals.webp), lit again live with the facet directions in img/crystals-n.webp
+  var GV='#version 300 es\nout vec2 u;out vec2 l;uniform vec4 b,cell;uniform vec2 r,gr;uniform float rot,flip;void main(){vec2 a=vec2(gl_VertexID&1,gl_VertexID>>1);l=vec2(a.x*2.-1.,a.y);u=cell.xy+vec2(flip>0.?a.x:1.-a.x,1.-a.y)*cell.zw;vec2 k=vec2(l.x*b.z*gr.x,-a.y*b.w*gr.y);float c=cos(rot),s=sin(rot);vec2 z=(b.xy+vec2(k.x*c-k.y*s,k.x*s+k.y*c))/r;gl_Position=vec4(z.x*2.-1.,1.-z.y*2.,0.,1.);}';
+  var GF=`#version 300 es
+precision highp float;in vec2 u,l;out vec4 o;uniform sampler2D S,D;uniform float t,f,flip,rot,gold,plat,side,age,dim;uniform vec2 tilt;uniform vec3 tint,lamp;
+vec3 hue(float x){return .5+.5*cos(6.2832*(x+vec3(0.,.33,.67)));}
+void main(){vec4 a=texture(S,u);if(a.a<.004)discard;vec3 c=pow(a.rgb/a.a,vec3(2.2)),m=texture(D,u).rgb;vec2 q=(m.rg*2.-1.)*vec2(flip,1.);float cs=cos(rot),sn=sin(rot);q=vec2(q.x*cs+q.y*sn,-q.x*sn+q.y*cs);vec3 n=vec3(q,sqrt(max(.02,1.-dot(q,q))));float y=l.y,w=dot(c,vec3(.25,.45,.30));
+ vec3 cool=mix(c,w*tint*1.9+c*.35,.42);
+ vec3 au=mix(vec3(.10,.022,.002),vec3(.78,.33,.040),smoothstep(.015,.42,w));au=mix(au,vec3(1.25,.86,.34),smoothstep(.40,1.05,w));au*=.80+.35*c.b;
+ vec3 pt=w*1.25+hue(n.x*.8+n.y*.6+w*.7+t*.03)*(.10+.42*w);
+ c=mix(mix(cool,au,gold),pt,plat);vec3 key=mix(mix(vec3(.80,.92,1.),vec3(1.,.84,.50),gold),vec3(1.),plat);
+ vec3 L=normalize(vec3(sin(t*.55+side*1.7)*1.05+tilt.x,.45+.25*sin(t*.37+side),.62)),h=normalize(L+vec3(0.,0.,1.));float z=max(dot(n,h),0.);
+ c+=key*(pow(z,90.)*1.5+pow(z,14.)*.16); // each facet flashes as the light passes over it
+ c+=lamp*max(dot(n,normalize(vec3(-side,.25,.35))),0.)*(.25+.75*(1.-y))*.42; // colour thrown by the poster
+ c+=hue(n.x*1.3-n.y+t*.05)*pow(1.-n.z,3.)*.16*(1.-gold*.6);
+ vec3 core=mix(mix(tint,vec3(1.,.55,.14),gold),vec3(.75,.80,1.),plat);c+=core*exp(-y*5.5)*(.26+.07*sin(t*1.1+side*2.))*(.3+m.b)*(1.-.45*gold);
+ c+=key*exp(-age*3.2)*.9*smoothstep(0.,.8,y);
+ o=vec4(pow(max(c*dim,0.),vec3(1./2.2))*a.a,a.a)*f;}`;
   function make(v,f){var p=g.createProgram();[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]].forEach(function(x){var s=g.createShader(x[0]);g.shaderSource(s,x[1]);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(s));g.attachShader(p,s);});g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))console.error(g.getProgramInfoLog(p));var U={p:p};for(var i=0,n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i<n;i++){var a=g.getActiveUniform(p,i).name;U[a]=g.getUniformLocation(p,a);}return U;}
   function rgb(s){s=s.trim();if(s.length===4)s='#'+s[1]+s[1]+s[2]+s[2]+s[3]+s[3];return [1,3,5].map(function(i){return Math.pow(parseInt(s.substr(i,2),16)/255,2.2);});}
   function blend(a,b,k){return a.map(function(v,i){return v+(b[i]-v)*k;});}
   function tints(){var s=getComputedStyle(document.documentElement),v=function(k){return s.getPropertyValue(k).trim();};if(!document.documentElement.dataset.theme)return {deep:rgb('#05060b'),ga:rgb('#5b6ee8'),gb:rgb('#c05ad0'),pale:rgb('#d9e8ff')};var up=function(c,m){var k=Math.max.apply(0,c.concat(.02));return c.map(function(x){return x*Math.min(6,Math.max(1,m/k));});};return {deep:rgb(v('--deep')),ga:up(rgb(v('--c3')),.6),gb:up(rgb(v('--c4')),.6),pale:rgb(v('--accent'))};}
-  function image(i,u,f,mip,rep){var x=g.createTexture(),m=new Image();sky[i]=x;m.onload=function(){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,m);if(mip)g.generateMipmap(g.TEXTURE_2D);par(mip,rep);if(++ready===5){c.classList.add('on');run();}};m.onerror=nope;m.src='img/'+u+'.webp';}
+  function image(i,u,f,mip,rep){var x=g.createTexture(),m=new Image();sky[i]=x;m.onload=function(){g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,i===6);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,m);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);if(mip)g.generateMipmap(g.TEXTURE_2D);par(mip,rep);if(++ready===7){c.classList.add('on');run();}};m.onerror=nope;m.src='img/'+u+'.webp';}
   function nope(){flat=true;if(room)room.classList.add('flat');}
   function par(mip,rep){g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,mip?g.LINEAR_MIPMAP_LINEAR:g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);var k=rep?g.MIRRORED_REPEAT:g.CLAMP_TO_EDGE;g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,k);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,k);}
-  function start(){g=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'low-power'});if(!g){nope();return;}document.body.insertBefore(c,document.body.firstChild);ready=0;tex={};P={sky:make(Q3,KF),met:make(EV,EF),card:make(CV,CF),ring:make(RV,RF),pic:make(BV,BF),air:make(BV,AF),ice:make(XV,XF),moon:make(MV,MF)};image(0,'sky-stars',0,true,true);image(1,'sky-gas',0,true,true);image(2,'moons',0,false,false);image(5,'prizes',0,false,false);image(6,'ice',0,false,false);}
+  function start(){g=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'low-power'});if(!g){nope();return;}document.body.insertBefore(c,document.body.firstChild);ready=0;tex={};P={sky:make(Q3,KF),met:make(EV,EF),card:make(CV,CF),ring:make(RV,RF),pic:make(BV,BF),air:make(BV,AF),ice:make(XV,XF),gem:make(GV,GF),moon:make(MV,MF)};image(0,'sky-stars',0,true,true);image(1,'sky-gas',0,true,true);image(2,'moons',0,false,false);image(5,'prizes',0,false,false);image(3,'frost',0,true,false);image(6,'crystals',0,true,false);image(7,'crystals-n',0,true,false);}
   function put(k,src,w,h){g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,k.x);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src);g.generateMipmap(g.TEXTURE_2D);par(true);var an=g.getExtension('EXT_texture_filter_anisotropic');if(an)g.texParameterf(g.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);k.ar=w/h;try{var s=document.createElement('canvas');s.width=s.height=6;var d=s.getContext('2d');d.drawImage(src,0,0,6,6);var a=d.getImageData(0,0,6,6).data,m=[0,0,0],n=0;for(var i=0;i<a.length;i+=4){var mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]),q=.08+(mx-mn)/255;n+=q;for(var j=0;j<3;j++)m[j]+=Math.pow(a[i+j]/255,2.2)*q;}m=m.map(function(v){return v/n;});var z=Math.max(m[0],m[1],m[2],.03);k.c=m.map(function(v){return v*Math.min(5,.55/z);});}catch(e){}k.ok=1;run();}
   function card(e){var s=document.createElement('canvas');s.width=480;s.height=720;var d=s.getContext('2d'),r=d.createLinearGradient(0,0,200,720);r.addColorStop(0,e.g);r.addColorStop(1,'#07060f');d.fillStyle=r;d.fillRect(0,0,480,720);d.fillStyle='#fff';d.textAlign='left';d.textBaseline='alphabetic';var z=92,ws=e.title.split(/\s+/),ls;do{z-=6;d.font='800 '+z+"px 'Mona Sans',sans-serif";ls=[];ws.forEach(function(w){var l=ls[ls.length-1];if(l&&d.measureText(l+' '+w).width<404)ls[ls.length-1]=l+' '+w;else ls.push(w);});}while(z>30&&(ls.length*z>480||ls.some(function(l){return d.measureText(l).width>410;})));ls.forEach(function(l,i){d.fillText(l,38,668-(ls.length-1-i)*z*.98);});return s;}
   function reel(i){var e=list[i];if(!e||!g)return null;var u=e.u||'card '+e.title,k=tex[u];if(k){k.used=performance.now();return k;}
     k=tex[u]={x:g.createTexture(),ar:.6667,ok:0,c:rgb(e.g),used:performance.now()};g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,k.x);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array([1,3,5].map(function(j){return parseInt((e.g.length===4?'#'+e.g[1]+e.g[1]+e.g[2]+e.g[2]+e.g[3]+e.g[3]:e.g).substr(j,2),16);}).concat(255)));par(false);
-    var fall=function(){put(k,card(e),480,720);};if(!e.u)fall();else{var m=new Image();if(/^https:/.test(e.u)){m.crossOrigin='anonymous';m.referrerPolicy='no-referrer';}m.onload=function(){try{put(k,m,m.naturalWidth,m.naturalHeight);}catch(x){fall();}};m.onerror=fall;m.src=/^https:\/\/image\.tmdb\.org\//.test(e.u)?e.u+'?3d':e.u;}/* TMDB only lets the 3D view use a picture it asked for itself, so it must not reuse the list's saved copy */
+    var fall=function(){put(k,card(e),480,720);};if(!e.u)fall();else{var m=new Image();if(/^https:/.test(e.u)){m.crossOrigin='anonymous';m.referrerPolicy='no-referrer';}m.onload=function(){try{put(k,m,m.naturalWidth,m.naturalHeight);}catch(x){fall();}};m.onerror=fall;m.src=/^https:\/\/(image\.tmdb\.org|s4\.anilist\.co)\//.test(e.u)?e.u.replace('/t/p/w500/','/t/p/w780/')+'?3d':e.u;}/* TMDB and AniList only let the 3D view use a picture it asked for itself, so it must not reuse the list's saved copy */
     var ks=Object.keys(tex);if(ks.length>22){ks.sort(function(a,b){return tex[a].used-tex[b].used;});g.deleteTexture(tex[ks[0]].x);delete tex[ks[0]];}return k;}
-  function size(){if(!g||!c.parentNode)return;dpr=Math.min(cap,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;if(!W)return;var w=Math.round(W*dpr),h=Math.round(H*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}if(ready===5)draw();}
+  function size(){if(!g||!c.parentNode)return;dpr=Math.min(cap,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;if(!W)return;var w=Math.round(W*dpr),h=Math.round(H*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}if(ready===7)draw();}
   function awake(){if(document.hidden||!c.isConnected||anySheet()||scrollY>H)return false;try{if(window.frameElement&&!frameElement.classList.contains('active'))return false;}catch(e){}return true;}
   function shoot(x,y,a,o){o=o||{};met.push({x:x,y:y,dx:Math.cos(a),dy:Math.sin(a),v:(o.v||1)*(620+Math.random()*420),l:110+Math.random()*150,w:1.1+Math.random()*.9,t:-(o.wait||0),d:.7+Math.random()*.5,k:[[.75,.65,1],[1,.70,.88],[.62,.85,1]][Math.random()*3|0]});}
   function heavens(d){if((nM-=d)<0){nM=2.6+Math.random()*4.4;var L=Math.random()<.5;shoot(W*(L?Math.random()*.5:.5+Math.random()*.5),Math.random()*360,L?.35+Math.random()*.45:Math.PI-.35-Math.random()*.45);}if((nS-=d)<0){nS=40+Math.random()*20;for(var i=0;i<8;i++)shoot(W*(.35+Math.random()*.8),-20+Math.random()*340,Math.PI-.66+(Math.random()-.5)*.07,{wait:i*.24});}met=met.filter(function(m){m.t+=d;return m.t<m.d;});}
   function bind(U,k,x){g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_2D,x);g.uniform1i(U[k],4);}
   function draw(){
-    if(!g||ready<5||!W||g.isContextLost())return;var z=shade||(shade=tints()),live=mode!=='classic'&&room&&room.offsetWidth&&list.length,cr=live?room.getBoundingClientRect():null,cc=c.getBoundingClientRect(),ch=live?parseFloat(getComputedStyle(room.querySelector('.slide')).paddingTop):0,X=W/2,Y=live?cr.top-cc.top+ch*(mode==='orbit'?.545:.50):330,i0=Math.round(at),front=live?reel(Math.max(0,Math.min(list.length-1,i0))):null;
+    if(!g||ready<7||!W||g.isContextLost())return;var z=shade||(shade=tints()),live=mode!=='classic'&&room&&room.offsetWidth&&list.length,cr=live?room.getBoundingClientRect():null,cc=c.getBoundingClientRect(),ch=live?parseFloat(getComputedStyle(room.querySelector('.slide')).paddingTop):0,X=W/2,Y=live?cr.top-cc.top+ch*(mode==='orbit'?.545:.50):330,i0=Math.round(at),front=live?reel(Math.max(0,Math.min(list.length-1,i0))):null;
     if(live&&front){lampC=lampC?blend(lampC,front.c,calm?1:.07):front.c;}else lampC=blend(lampC||[0,0,0],z.ga.map(function(v){return v*.25;}),.05);
     g.viewport(0,0,c.width,c.height);g.disable(g.BLEND);var U=P.sky;g.useProgram(U.p);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,sky[0]);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,sky[1]);g.uniform1i(U.S,0);g.uniform1i(U.G,1);g.uniform2f(U.r,c.width,c.height);g.uniform2f(U.tl,tl[0]+at*.55,tl[1]);g.uniform2f(U.sun,X*dpr,c.height-Y*dpr);g.uniform1f(U.t,T);g.uniform1f(U.on,calm?0:1);g.uniform3fv(U.deep,z.deep);g.uniform3fv(U.ga,z.ga);g.uniform3fv(U.gb,z.gb);g.uniform3fv(U.lamp,lampC.map(function(v){return v*(mode==='classic'?.18:.40);}));g.drawArrays(g.TRIANGLES,0,3);
     g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
@@ -1385,6 +1495,11 @@ void main(){vec2 p=q*2.-1.;vec3 c=vec3(0.);float L=length(p),edge=smoothstep(1.,
     if(still&&list[i0])ages[i0]=calm?9:(ages[i0]||0)+d;var e=list[i0]||{},on=(ages[i0]||0)>.6,k=calm?1:1-Math.exp(-d*4);pv+=((on&&e.plat?1:0)-pv)*k;gv+=((on&&e.five&&!e.plat?1:0)-gv)*k;}
   function clamp(v){return v<0?0:v>1?1:v;}function ease(v){v=clamp(v);return v*v*(3-2*v);}function pop(v){v=clamp(v)-1;return 1+2.4*v*v*v+1.4*v*v;}
   function sprite(x,y,hw,hh,o){var U=P.pic;g.useProgram(U.p);g.activeTexture(g.TEXTURE0+o.tex);g.bindTexture(g.TEXTURE_2D,sky[o.tex]);g.uniform1i(U.S,o.tex);g.uniform4f(U.b,x,y,hw,hh);g.uniform2f(U.r,W,H);g.uniform1f(U.rot,o.rot||0);g.uniform4fv(U.cell,o.cell);g.uniform1f(U.k,o.k);g.uniform1f(U.n,o.n);g.uniform1f(U.cols,o.cols);g.uniform1f(U.f,o.f);g.uniform1f(U.ice,o.ice?1:0);g.uniform1f(U.loopy,o.ice?0:1);g.uniform1f(U.gold,o.gold||0);g.uniform1f(U.plat,o.plat||0);g.uniform1f(U.t,T);g.uniform3fv(U.tint,o.tint||[1,1,1]);g.drawArrays(g.TRIANGLE_STRIP,0,4);}
+  // where each cluster stands: picture, x, height, lean, flip, delay (all in poster sizes)
+  var BACK=[[2,-.80,.62,-.40,1,.16],[2,.82,.58,.42,-1,.22],[0,-.55,1.00,-.15,1,0],[1,.57,.94,.17,1,.07]],FRONT=[[5,.02,.25,0,1,.40],[3,-.36,.33,-.05,1,.28],[4,.38,.32,.05,1,.33],[1,-.66,.50,-.24,-1,.18],[0,.68,.46,.22,-1,.24]];
+  function crystals(L,x,foot,sc,age,go,pl,f,lt,z,front){var U=P.gem,tn=blend(blend(z.ga,[.30,.58,1],.62),lt,.18);g.useProgram(U.p);[[6,'S'],[7,'D']].forEach(function(k){g.activeTexture(g.TEXTURE0+k[0]);g.bindTexture(g.TEXTURE_2D,sky[k[0]]);g.uniform1i(U[k[1]],k[0]);});
+    g.uniform2f(U.r,W,H);g.uniform1f(U.t,calm?2:T);g.uniform1f(U.gold,go);g.uniform1f(U.plat,pl);g.uniform2f(U.tilt,tl[0]*1.6,tl[1]);g.uniform3fv(U.tint,tn);g.uniform3fv(U.lamp,lt);g.uniform1f(U.dim,front?1:.80);
+    L.forEach(function(k){var a=age-.25-k[5],u=clamp(a/.75);if(u<=0)return;var big=k[0]<3,h=k[2]*sc,hw=h*(big?.375:.75);g.uniform4f(U.b,x+k[1]*sc+tl[0]*sc*(front?.045:-.03),foot+sc*(front?.055:-.01),hw,h);g.uniform4f(U.cell,(k[0]%3)/3,big?0:2/3,1/3,big?2/3:1/3);g.uniform2f(U.gr,ease(u*1.5)*.6+.4,pop(u));g.uniform1f(U.rot,k[3]*(.6+.4*ease(u)));g.uniform1f(U.flip,k[4]);g.uniform1f(U.side,k[1]<0?-1:1);g.uniform1f(U.age,a);g.uniform1f(U.f,f*Math.min(1,u*6));g.drawArrays(g.TRIANGLE_STRIP,0,4);});}
   function air(x,y,hw,hh,front,age,gold,plat,f,tint){var U=P.air;g.useProgram(U.p);g.uniform4f(U.b,x,y,hw,hh);g.uniform2f(U.r,W,H);g.uniform1f(U.rot,0);g.uniform1f(U.t,T);g.uniform1f(U.f,f);g.uniform1f(U.age,age);g.uniform1f(U.gold,gold);g.uniform1f(U.plat,plat);g.uniform1f(U.front,front);g.uniform3fv(U.tint,tint);g.drawArrays(g.TRIANGLE_STRIP,0,4);}
   function gems(x,y,sc,age,front,f){for(var k=0;k<5;k++){var u=clamp((age-1.05-k*.11)/.75);if(u<=0)continue;var a=k*1.25664+T*.55+(1-ease(u))*3.2,sn=Math.sin(a);if((sn>=0)!==front)continue;var q=pop(u),X=Math.cos(a)*sc*.80*q,Y=sn*sc*.17*q-X*.16,z=.86+.20*sn;sprite(x+X,y+sc*.30+Y,sc*.122*q*z,sc*.122*q*z,{tex:5,cell:[0,720/1110,130/1620,130/1110],k:((T*.42+k*.2)%1)*24,n:24,cols:12,f:f});}}
   function orbit(X,Y,ch,z,e){
@@ -1397,8 +1512,8 @@ void main(){vec2 p=q*2.-1.;vec3 c=vec3(0.);float L=length(p),edge=smoothstep(1.,
     var fi=Math.round(at),fg=ages[fi]||0,fl=list[fi];if(fg>.05&&fl){g.blendFunc(g.ONE,g.ONE);air(X,Y-hh*.12,hh*2.5,hh*2.5,0,fg,fl.five&&!fl.plat?ease((fg-.08)/.45):0,fl.plat?ease((fg-.08)/.45):0,e*1.15,lampC);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);}
     cards.forEach(function(k){if(k.m){var x=1.165*R*Math.cos(k.a),zz=k.z,cp=Math.cos(pit),sp=Math.sin(pit),y2=ry*cp+zz*sp,z2=zz*cp-ry*sp,w=(F-z2)/F;U=P.moon;g.useProgram(U.p);g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,sky[2]);g.uniform1i(U.S,2);var s=hw*.26/w;g.uniform4f(U.b,X+x/w,Y+y2/w-s*.55,s,0);g.uniform2f(U.r,W,H);g.uniform1f(U.k,((k.a%6.28318+6.28318)%6.28318)/6.28318*64);g.uniform1f(U.f,e*(1-pv));g.drawArrays(g.TRIANGLE_STRIP,0,4);return;}
       var t=reel(k.i);if(!t)return;var fr=Math.max(0,1-Math.abs(k.a)/step),dm=.30+.70*Math.pow(.5+.5*Math.cos(k.a),1.6),gr=1+.17*fr*fr;var ag=ages[k.i]||0,gl_=ease((ag-.10)/.95),it=list[k.i],pl=it.plat?ease((ag-.08)/.45):0,go=it.five&&!it.plat?ease((ag-.08)/.45):0;var X3=Math.sin(k.a)*R,Y3=(calm?0:Math.sin(T*.8+k.i)*2.5)-hh*.06*fr;
-      if(ag>0){var cp=Math.cos(pit),sp=Math.sin(pit),yy=Y3*cp+k.z*sp,zz=k.z*cp-Y3*sp,w=(F-zz)/F,sc=hw*gr/.528/w;var bx=X+X3/w,by=Y+yy/w,foot=by+sc*.80*Math.cos(pit*.45),lt=t.c;if(it.five)gems(bx,by,sc,ag,false,e);U=P.ice;g.useProgram(U.p);bind(U,'S',t.x);g.uniform2f(U.r,W,H);g.uniform2f(U.ctr,bx,by);g.uniform1f(U.ex,sc*1.02);g.uniform1f(U.s,sc);g.uniform1f(U.F,F);g.uniform1f(U.yaw,-k.a*.92+gl_*((calm?.36:Math.sin(T*.42+k.i)*.36)+tl[0]*.40));g.uniform1f(U.pit,pit*(1-.55*gl_)+gl_*((calm?0:Math.sin(T*.33+k.i)*.05)+tl[1]*.18));g.uniform1f(U.f,e*Math.min(1,ag*8));g.uniform1f(U.t,T);g.uniform1f(U.frz,clamp(ag/2.0));g.uniform1f(U.gold,go);g.uniform1f(U.plat,pl);g.uniform1f(U.ar,t.ar);g.uniform1f(U.dpx,dpr);g.uniform1f(U.thick,.014+.146*gl_);g.uniform3fv(U.ga,z.ga);g.uniform3fv(U.gb,z.gb);g.uniform3fv(U.lamp,t.c);if(ag*8<1)plain();U=P.ice;g.useProgram(U.p);bind(U,'S',t.x);g.drawArrays(g.TRIANGLE_STRIP,0,4);
-        var cu=clamp((ag-.30)/1.0);if(cu>0){var hw2=sc*1.10,hh2=hw2*.42;sprite(bx,foot-hh2*.66+sc*.035,hw2,hh2,{tex:6,cell:[0,0,.25,.25],k:cu*15,n:16,cols:4,f:e*Math.min(1,cu*8),ice:1,gold:go,plat:pl,tint:blend(blend(z.ga,[.45,.75,1],.55),lt,.25)});}
+      if(ag>0){var cp=Math.cos(pit),sp=Math.sin(pit),yy=Y3*cp+k.z*sp,zz=k.z*cp-Y3*sp,w=(F-zz)/F,sc=hw*gr/.528/w;var bx=X+X3/w,by=Y+yy/w,foot=by+sc*.80*Math.cos(pit*.45),lt=t.c;if(it.five)gems(bx,by,sc,ag,false,e);crystals(BACK,bx,foot,sc,ag,go,pl,e,lt,z,false);U=P.ice;g.useProgram(U.p);bind(U,'S',t.x);g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,sky[3]);g.uniform1i(U.N,3);g.uniform2f(U.r,W,H);g.uniform2f(U.ctr,bx,by);g.uniform1f(U.ex,sc*1.02);g.uniform1f(U.s,sc);g.uniform1f(U.F,F);g.uniform1f(U.yaw,-k.a*.92+gl_*((calm?.36:Math.sin(T*.42+k.i)*.36)+tl[0]*.40));g.uniform1f(U.pit,pit*(1-.55*gl_)+gl_*((calm?0:Math.sin(T*.33+k.i)*.05)+tl[1]*.18));g.uniform1f(U.f,e*Math.min(1,ag*8));g.uniform1f(U.t,T);g.uniform1f(U.frz,clamp(ag/2.0));g.uniform1f(U.gold,go);g.uniform1f(U.plat,pl);g.uniform1f(U.ar,t.ar);g.uniform1f(U.dpx,dpr);g.uniform1f(U.thick,.014+.146*gl_);g.uniform3fv(U.ga,z.ga);g.uniform3fv(U.gb,z.gb);g.uniform3fv(U.lamp,t.c);if(ag*8<1)plain();U=P.ice;g.useProgram(U.p);bind(U,'S',t.x);g.drawArrays(g.TRIANGLE_STRIP,0,4);
+        crystals(FRONT,bx,foot,sc,ag,go,pl,e,lt,z,true);
         if(it.five)gems(bx,by,sc,ag,true,e);
         if(it.plat){var cu2=clamp((ag-1.15)/.8);if(cu2>0){var q=pop(cu2),s2=sc*.30*q;sprite(bx+sc*.60,foot+sc*.06-s2*.90-Math.sin(clamp((ag-1.15)/.55)*3.1416)*sc*.12,s2,s2,{tex:5,cell:[0,0,180/1620,180/1110],k:((T*.10)%1)*36,n:36,cols:9,f:e});}}
         if(ag>.05){g.blendFunc(g.ONE,g.ONE);air(bx,by+sc*.10,sc*1.45,sc*1.25,1,ag,go,pl,e,lt);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);}return;}
@@ -1406,12 +1521,12 @@ void main(){vec2 p=q*2.-1.;vec3 c=vec3(0.);float L=length(p),edge=smoothstep(1.,
   }
   function ice(X,Y,ch,z,e){
     var s=Math.min(ch*.52,W*.56),n=list.length,o=[],i;for(i=Math.max(0,Math.floor(at)-1);i<=Math.min(n-1,Math.ceil(at)+1);i++)o.push(i);o.sort(function(a,b){return Math.abs(b-at)-Math.abs(a-at);});
-    o.forEach(function(i){var p=i-at,ap=Math.min(1,Math.abs(p)),t=reel(i);if(!t)return;var k=1-.30*ap,U=P.ice;g.useProgram(U.p);bind(U,'S',t.x);g.uniform2f(U.r,W,H);g.uniform2f(U.ctr,X+p*Math.min(W*.80,s*1.75),Y+(calm?0:Math.sin(T*.7+i)*4)+(1-e)*60);g.uniform1f(U.ex,s*k*1.02);g.uniform1f(U.s,s*k);g.uniform1f(U.F,F*1.1);g.uniform1f(U.yaw,(calm?.42:Math.sin(T*.42+i)*.40)*(1-ap)+Math.max(-1,Math.min(1,p))*-1.15+tl[0]*.45+(1-e)*2.2);g.uniform1f(U.pit,.10+(calm?0:Math.sin(T*.33+i)*.07)+tl[1]*.22);g.uniform1f(U.f,e*(1-.45*ap));g.uniform1f(U.t,T);g.uniform1f(U.ar,t.ar);g.uniform1f(U.dpx,dpr);g.uniform1f(U.thick,.165);g.uniform1f(U.frz,0);g.uniform1f(U.gold,0);g.uniform1f(U.plat,0);g.uniform3fv(U.ga,z.ga);g.uniform3fv(U.gb,z.gb);g.uniform3fv(U.lamp,t.c);g.drawArrays(g.TRIANGLE_STRIP,0,4);});
+    o.forEach(function(i){var p=i-at,ap=Math.min(1,Math.abs(p)),t=reel(i);if(!t)return;var k=1-.30*ap,U=P.ice;g.useProgram(U.p);bind(U,'S',t.x);g.uniform1i(U.N,3);g.uniform2f(U.r,W,H);g.uniform2f(U.ctr,X+p*Math.min(W*.80,s*1.75),Y+(calm?0:Math.sin(T*.7+i)*4)+(1-e)*60);g.uniform1f(U.ex,s*k*1.02);g.uniform1f(U.s,s*k);g.uniform1f(U.F,F*1.1);g.uniform1f(U.yaw,(calm?.42:Math.sin(T*.42+i)*.40)*(1-ap)+Math.max(-1,Math.min(1,p))*-1.15+tl[0]*.45+(1-e)*2.2);g.uniform1f(U.pit,.10+(calm?0:Math.sin(T*.33+i)*.07)+tl[1]*.22);g.uniform1f(U.f,e*(1-.45*ap));g.uniform1f(U.t,T);g.uniform1f(U.ar,t.ar);g.uniform1f(U.dpx,dpr);g.uniform1f(U.thick,.165);g.uniform1f(U.frz,0);g.uniform1f(U.gold,0);g.uniform1f(U.plat,0);g.uniform3fv(U.ga,z.ga);g.uniform3fv(U.gb,z.gb);g.uniform3fv(U.lamp,t.c);g.drawArrays(g.TRIANGLE_STRIP,0,4);});
   }
   function loop(now){raf=0;if(!awake()){last=0;return;}var d=Math.min(.05,last?(now-last)/1000:.016);last=now;T+=d;enter=Math.min(1,enter+d/1.25);var k=1-Math.exp(-d*5);tl[0]+=(aim[0]-tl[0])*k;tl[1]+=(aim[1]-tl[1])*k;heavens(d);grow(d);
-    if(!done){slow+=(d*1000-slow)*.06;if(++seen>110){done=true;if(slow>24&&dpr>1.5){cap=1.5;size();}}}
+    if(!done){slow+=(d*1000-slow)*.06;if(++seen>110){done=true;if(slow>24&&dpr>1.5){done=dpr<=2;seen=0;cap=done?1.5:2;size();}}}
     draw();if(!calm)raf=requestAnimationFrame(loop);}
-  function run(){if(ready<5)return;if(calm){requestAnimationFrame(draw);return;}if(!raf)raf=requestAnimationFrame(loop);}
+  function run(){if(ready<7)return;if(calm){requestAnimationFrame(draw);return;}if(!raf)raf=requestAnimationFrame(loop);}
   addEventListener('pointermove',function(e){aim=[(e.clientX/innerWidth-.5)*1.6,(e.clientY/innerHeight-.5)*1.2];},{passive:true});addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')aim=[0,0];});
   addEventListener('resize',size);addEventListener('scroll',run,{passive:true});document.addEventListener('visibilitychange',run);document.addEventListener('close',function(){setTimeout(run,30);},true);
   try{if(window.frameElement)new MutationObserver(run).observe(frameElement,{attributes:true,attributeFilter:['class']});}catch(e){}
