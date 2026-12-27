@@ -387,10 +387,19 @@ body{position:relative}html{background:var(--edge)}
 <dialog id="menu-sheet" aria-labelledby="menu-h"><div class="sheet menu">
   <div class="sheet-head"><h2 id="menu-h">Menu</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <button class="row" id="tidy-btn">Tidy up</button>
+  <button class="row" id="tmdb-btn">Film posters</button>
   <button class="row" id="export-btn">Export backup</button>
   <button class="row" id="import-btn">Restore from a backup</button>
   <button class="row" id="lock-btn"></button>
   <input type="file" id="import-input" accept=".json,application/json" hidden/>
+</div></dialog>
+
+<dialog id="tmdb-sheet" aria-labelledby="tmdb-h"><div class="sheet">
+  <div class="sheet-head"><h2 id="tmdb-h">Film posters</h2><button class="icon" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p id="tmdb-now" style="margin:0 0 14px"></p>
+  <form id="tmdb-form"><div class="pp-row"><input class="search" id="tmdb-key" type="password" aria-label="Your TMDB key" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"/><button class="btn gold" id="tmdb-save">Save</button></div><p id="tmdb-say" role="alert" style="min-height:24px;margin:10px 0 0"></p></form>
+  <div class="acts" style="margin-top:8px"><button class="btn" id="tmdb-off">Stop using TMDB</button></div>
+  <p style="margin:22px 0 0;font-size:14px;opacity:.8">Posters from TMDB (themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 </div></dialog>
 
 <dialog id="look-sheet" aria-labelledby="look-h"><div class="sheet">
@@ -451,6 +460,54 @@ body{position:relative}html{background:var(--edge)}
   <p id="pin-error" role="alert"></p>
 </div></dialog>
 
+<script>
+// ---- the lock: this device remembers one code and sends it with every request to the database ----
+(function(){
+  var HOST='https://oludgjpyrennjfkizmas.supabase.co/',KEY='ahmads-family-code',real=window.fetch.bind(window),box=null,later=false,waiting=false,mem='';
+  function code(){try{return localStorage.getItem(KEY)||mem;}catch(e){return mem;}}
+  function keep(c){mem=c;try{localStorage.setItem(KEY,c);}catch(e){}}
+  function shown(){try{return !window.frameElement||frameElement.classList.contains('active');}catch(e){return true;}}
+  function again(){window.dispatchEvent(new Event('online'));} // every app loads and sends what is waiting on this
+  window.fetch=function(u,o){
+    var s=typeof u==='string'?u:(u&&u.url)||String(u),c=code();if(s.indexOf(HOST)!==0)return real(u,o);
+    if(c){o=Object.assign({},o);o.headers=Object.assign({},o.headers,{'x-family-code':c});}
+    return real(u,o).then(function(r){
+      if(r.status===401)r.clone().json().then(function(j){if(j&&j.code==='PT401')refused(c);}).catch(function(){});
+      return r;
+    });
+  };
+  function refused(c){if(code()!==c){setTimeout(again,300);return;}waiting=true;ask();} // another tab may have just been given the right code
+  function ask(){
+    if(!waiting||later||!shown()||(box&&box.open))return;
+    if(!box){
+      box=document.createElement('dialog');box.id='code-box';box.setAttribute('aria-labelledby','code-h');
+      box.innerHTML='<style>#code-box{position:fixed;inset:0;margin:auto;width:min(360px,calc(100vw - 40px));max-width:none;height:max-content;max-height:none;padding:26px 24px 18px;border:0;border-radius:28px;background:#151a35;color:#fff;font:500 16px/1.45 system-ui,sans-serif;text-align:left;box-shadow:0 24px 80px rgba(0,0,0,.6);transform:none;animation:none;overflow:visible}#code-box::backdrop{background:rgba(4,6,18,.72)}#code-box h2{margin:0 0 6px;font:700 22px/1.2 system-ui,sans-serif;color:#fff;letter-spacing:0}#code-box p{margin:0 0 16px;color:#c3cbe8;font:inherit}#code-box input{display:block;box-sizing:border-box;width:100%;height:52px;margin:0;padding:0 16px;border:1px solid #5a669c;border-radius:14px;background:#0b0f24;color:#fff;font:500 17px system-ui,sans-serif}#code-box input:focus-visible,#code-box button:focus-visible{outline:3px solid #9db4ff;outline-offset:2px}#code-box [role=alert]{min-height:24px;margin:8px 0;color:#ffb4a8;font-size:15px}#code-box button{display:block;width:100%;height:50px;margin:0;border:0;border-radius:25px;background:#fff;color:#12183a;font:700 16px system-ui,sans-serif;cursor:pointer}#code-box button[type=button]{height:44px;margin-top:6px;background:none;color:#c3cbe8;font-weight:600}#code-box button:disabled{opacity:.6}</style>'
+        +'<form><h2 id="code-h">Enter your code</h2><p>You only need to do this once on this device.</p><input type="text" autocomplete="username" value="My apps" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0;pointer-events:none"/><input id="code-in" type="password" aria-label="Your code" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"/><p role="alert"></p><button>Unlock</button><button type="button">Not now</button></form>';
+      document.body.appendChild(box);
+      var f=box.querySelector('form'),i=box.querySelector('#code-in'),say=box.querySelector('[role=alert]'),go=box.querySelector('button');
+      box.querySelector('button[type=button]').onclick=function(){later=true;box.close();};
+      box.addEventListener('cancel',function(){later=true;});
+      ['click','input','change','keydown'].forEach(function(n){box.addEventListener(n,function(e){e.stopPropagation();});});
+      f.addEventListener('submit',function(e){
+        e.preventDefault();e.stopPropagation();var c=i.value.trim();
+        if(!c){say.textContent='Type your code first.';i.focus();return;}
+        if(!/^[\x21-\x7e]+$/.test(c)){say.textContent='That isn’t the code. It has no spaces or accents.';return;}
+        go.disabled=true;say.textContent='';
+        real(HOST+'rest/v1/rpc/family_code_ok',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json','x-family-code':c},body:'{}'})
+          .then(function(r){if(!r.ok)throw 0;return r.json();})
+          .then(function(ok){if(ok!==true){say.textContent='That isn’t the code. Check it and try again.';i.select();return;}keep(c);i.value='';waiting=later=false;box.close();again();})
+          .catch(function(){say.textContent='Couldn’t check the code. Try again when you’re online.';})
+          .then(function(){go.disabled=false;});
+      });
+    }
+    box.querySelector('[role=alert]').textContent=code()?'The saved code no longer works. Enter the new one.':'';
+    box.showModal();box.querySelector('#code-in').focus();
+  }
+  addEventListener('storage',function(e){if(e.key!==KEY||!e.newValue)return;waiting=later=false;if(box&&box.open)box.close();again();}); // entered in one app, open in all of them
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&later){later=false;ask();}});
+  try{if(window.frameElement)new MutationObserver(ask).observe(frameElement,{attributes:true,attributeFilter:['class']});}catch(e){}
+})();
+</script>
 <script>
 var SB_URL = 'https://oludgjpyrennjfkizmas.supabase.co';
 var SB_KEY = 'sb_publishable_iPOfDAFeSbuFD95Ibnr05w_U9fQHHvJ';
@@ -1011,7 +1068,7 @@ async function findPoster(cat,title){
   return hit?hit.url:'none '+Date.now();
 }
 function posterValue(e){
-  var v=e.poster||posters[e.id]||'';
+  var v=e.poster||posters[e.id]||'';v=betterUrl(e,v)||v;
   return /^none /.test(v)&&Date.now()-v.slice(5)>7*864e5?'':v; // nothing found: look again after a week
 }
 function posterUrl(e){var v=posterValue(e);return /^https:\/\//.test(v)?v:'';}
@@ -1020,6 +1077,9 @@ function setPoster(e,v){
   lsSet(LS_POSTERS,JSON.stringify(posters));
   if(posterColumn&&!/^none/.test(v)&&(e.poster||'')!==v){e.poster=v;enqueue({op:'patch',id:e.id,fields:{poster:v||null}});}
   else e.poster=/^none/.test(v)?'':v;
+  repaintPoster(e);
+}
+function repaintPoster(e){
   document.querySelectorAll('[data-open="'+CSS.escape(e.id)+'"] .poster, .poster[data-for="'+CSS.escape(e.id)+'"]').forEach(function(p){
     var old=p.querySelector('img'); if(old)old.remove();
     var bar=p.querySelector('.foil,.track');if(bar)bar.insertAdjacentHTML('beforebegin',posterImg(e));else p.insertAdjacentHTML('beforeend',posterImg(e));
@@ -1032,12 +1092,104 @@ function posterImg(e){var u=posterUrl(e);return u?'<img src="'+esc(u)+'" alt="" 
 document.addEventListener('load',function(ev){if(ev.target.tagName==='IMG')ev.target.classList.add('ok');},true);
 document.addEventListener('error',function(ev){if(ev.target.tagName==='IMG')ev.target.remove();},true);
 
+// ============================================================
+// BETTER POSTERS (TMDB). Needs a free TMDB key, pasted once into Menu > Film posters.
+// The key stays on this device: it is never put in this page or in the database.
+// Films, series and anime only. Games keep Wikipedia, and the private section is never looked up.
+// Posters you chose yourself always win, and the Wikipedia one stays as the spare.
+// ============================================================
+var LS_TMDB='ahmads-vault-tmdb-key', LS_BETTER='ahmads-vault-posters-tmdb', LS_PICKED='ahmads-vault-posters-picked', TMDB_CATS=['movies','series','anime'];
+var better=lsObj(LS_BETTER), picked=lsObj(LS_PICKED), tmdbBad=false;
+function lsObj(k){try{return JSON.parse(lsGet(k))||{};}catch(e){return {};}}
+function tmdbKey(){return lsGet(LS_TMDB)||'';}
+function tmdbFresh(e){var b=better[e.id];return b&&b.t===e.title&&Date.now()-b.at<(b.u?150:7)*864e5?b:null;} // look again now and then
+function betterUrl(e,old){
+  if(!tmdbKey()||picked[e.id]||(old&&!/^none /.test(old)&&!/^https:\/\/upload\.wikimedia\.org\//.test(old)))return '';
+  var b=better[e.id];return b&&b.t===e.title?b.u:'';
+}
+async function tmdb(path,args,key){
+  key=key||tmdbKey();var long=key.length>40, q=new URLSearchParams(args||{});if(!long)q.set('api_key',key);
+  for(var wait=2000;;wait*=2){
+    var ctl=new AbortController(), timer=setTimeout(function(){ctl.abort();},15000), r;
+    try{r=await fetch('https://api.themoviedb.org/3/'+path+'?'+q,{signal:ctl.signal,referrerPolicy:'no-referrer',headers:long?{Authorization:'Bearer '+key}:{}});}finally{clearTimeout(timer);}
+    if(r.ok)return r.json();
+    if(r.status===404)return {};
+    if((r.status!==429&&r.status<500)||wait>9000){var err=new Error('TMDB '+r.status);err.status=r.status;throw err;}
+    await new Promise(function(f){setTimeout(f,wait);});
+  }
+}
+function tmdbPic(p){return p?'https://image.tmdb.org/t/p/w500'+p:'';}
+async function tmdbSearch(cat,text,year){
+  var kind=cat==='movies'?['movie']:cat==='series'?['tv']:['tv','movie'];
+  var lists=await Promise.all(kind.map(function(k){var a={query:text,include_adult:'false'};if(year)a[k==='tv'?'first_air_date_year':'primary_release_year']=year;return tmdb('search/'+k,a);}));
+  return [].concat.apply([],lists.map(function(l,i){return (l.results||[]).map(function(m){
+    return {id:m.id,tv:kind[i]==='tv',names:[m.title||m.name||'',m.original_title||m.original_name||''].map(function(n){return n.normalize('NFKC');}),year:+String(m.release_date||m.first_air_date||'').slice(0,4)||0,votes:+m.vote_count||0,pic:m.poster_path||'',cartoon:(m.genre_ids||[]).indexOf(16)>-1};
+  });}));
+}
+function tmdbBest(cat,title,year,list){
+  function nums(a){return a.filter(function(w){return /^\d+$/.test(w);}).sort().join();}
+  var want=words(title), best=null, top=0, now=new Date().getFullYear();
+  list.forEach(function(m){
+    if(!m.pic||(cat==='anime'&&!m.cartoon)||(!year&&m.year>now))return;
+    var like=0;
+    m.names.forEach(function(n){var got=words(n);if(!got.length||nums(got)!==nums(want))return;like=Math.max(like,2*want.filter(function(w){return got.indexOf(w)>-1;}).length/(want.length+got.length));});
+    if(plain(m.names[0])===plain(title))like=1.1;
+    if(like<.66||(year&&m.year&&Math.abs(m.year-year)>1))return;
+    var score=like*10+Math.log10(m.votes+1)*.5+(year&&m.year===year?2:0); // same name twice: the better known one
+    if(score>top){top=score;best=m;}
+  });
+  return best;
+}
+async function tmdbPoster(cat,title){
+  var name=EXACT[cat]&&EXACT[cat][plain(title)]||title, year=+(/\((?:[^)]*\b)?((?:19|20)\d\d)\b[^)]*\)/.exec(name)||/\(((?:19|20)\d\d)\)/.exec(title)||[])[1]||0;
+  name=name.replace(/\s*\([^)]*\)/g,'').trim();
+  var s=cat!=='movies'&&(season(title)||season(name)); if(s)name=(season(name)||{show:name}).show;
+  var hit=tmdbBest(cat,name,year,await tmdbSearch(cat,name,year));
+  if(!hit&&year)hit=tmdbBest(cat,name,year,await tmdbSearch(cat,name));
+  if(!hit&&plain(name)!==plain(title)&&!s)hit=tmdbBest(cat,title,0,await tmdbSearch(cat,title));
+  if(!hit)return '';
+  if(s&&hit.tv){var one=await tmdb('tv/'+hit.id+'/season/'+s.n);if(one.poster_path)return tmdbPic(one.poster_path);}
+  return tmdbPic(hit.pic);
+}
+async function fillBetter(){
+  if(!tmdbKey()||tmdbBad)return;
+  var todo=[];TMDB_CATS.slice().sort(function(a,b){return (b===currentTab)-(a===currentTab);}).forEach(function(c){data[c].forEach(function(e){if(!picked[e.id]&&posters[e.id]!=='drawn'&&!tmdbFresh(e))todo.push([c,e.id,e.title]);});});
+  var stop=null;
+  await Promise.all([0,1,2].map(async function(){
+    while(todo.length&&!stop){
+      var t=todo.shift(), u;
+      try{u=await tmdbPoster(t[0],t[2]);}catch(err){stop=stop||err;return;}
+      var e=find(t[0],t[1]);if(!e||e.title!==t[2])continue; // edited or deleted while we looked
+      var was=posterUrl(e);better[e.id]={t:t[2],u:u,at:Date.now()};lsSet(LS_BETTER,JSON.stringify(better));
+      if(posterUrl(e)!==was)repaintPoster(e);
+      await new Promise(function(r){setTimeout(r,120);});
+    }
+  }));
+  if(stop&&(stop.status===401||stop.status===403)){tmdbBad=true;toast('TMDB didn’t accept your key. Check it in Menu, Film posters.',true);}
+  else if(stop&&!stop.status)throw stop; // offline: carry on next time
+}
+function drawKeySheet(){
+  var on=!!tmdbKey(), n=Object.keys(better).filter(function(k){return better[k].u;}).length;
+  $('tmdb-now').textContent=on?(tmdbBad?'TMDB didn’t accept the key on this device.':'On. '+n+' poster'+(n===1?'':'s')+' found so far.'):'Get newer posters for films, series and anime. Paste your TMDB key once on each device.';
+  $('tmdb-key').value='';$('tmdb-key').placeholder=on?'Paste a new key':'Your TMDB key';$('tmdb-off').hidden=!on;$('tmdb-say').textContent='';
+}
+async function saveKey(ev){
+  ev.preventDefault();var k=$('tmdb-key').value.trim(), b=$('tmdb-save'), say=$('tmdb-say');
+  if(!/^([0-9a-f]{32}|[\w-]+\.[\w-]+\.[\w-]+)$/i.test(k)){say.textContent=k?'That doesn’t look like a TMDB key. Copy the whole API Key from TMDB.':'Paste your key first.';return;}
+  b.disabled=true;say.textContent='Checking…';
+  try{await tmdb('configuration',null,k);}catch(e){say.textContent=e.status===401||e.status===403?'TMDB didn’t accept that key. Check it and try again.':'Couldn’t reach TMDB. Try again when you’re online.';b.disabled=false;return;}
+  b.disabled=false;if(!lsSet(LS_TMDB,k)){say.textContent='This device is out of storage, so the key couldn’t be saved.';return;}
+  tmdbBad=false;closeSheet('tmdb-sheet');closeSheet('menu-sheet');toast('Getting new posters');renderSection(currentTab);fillPosters();
+}
+function dropKey(){lsDel(LS_TMDB);lsDel(LS_BETTER);better={};tmdbBad=false;closeSheet('tmdb-sheet');closeSheet('menu-sheet');renderSection(currentTab);toast('Back to the Wikipedia posters');fillPosters();}
+
 // Quietly fills in whatever is missing, the open section first.
 async function fillPosters(){
   if(filling){fillAgain=true;return;} // something was added while we were busy
   if(cloudState!=='ok')return;
   filling=true; fillAgain=false; var broke=false;
   try{
+    await fillBetter();
     var order=MAIN.slice().sort(function(a,b){return (b===currentTab)-(a===currentTab);}), todo=[], pinned={};
     order.forEach(function(c){data[c].forEach(function(e){
       var v=posterValue(e);
@@ -1075,13 +1227,16 @@ async function searchPosters(){
   var q=$('pp-search').value.trim(), my=++pickToken; if(!q)return;
   $('pp-results').innerHTML='<p class="meta">Searching…</p>';
   try{
-    var list=await wikiSearch(q+' '+KIND[detail.cat].hint); if(my!==pickToken)return;
+    var cat=detail.cat, list=[];
+    if(tmdbKey()&&!tmdbBad&&TMDB_CATS.indexOf(cat)>-1)try{list=(await tmdbSearch(cat,q.replace(/\s*\(\d{4}\)/,''))).filter(function(m){return m.pic;}).slice(0,12).map(function(m){return {title:m.names[0]+(m.year?' ('+m.year+')':''),url:tmdbPic(m.pic)};});}catch(e){}
+    try{list=list.concat(await wikiSearch(q+' '+KIND[cat].hint));}catch(e){if(!list.length)throw e;}
+    if(my!==pickToken)return;
     $('pp-results').innerHTML=list.length?list.map(function(p){return '<button type="button" data-poster="'+esc(p.url)+'"><img src="'+esc(p.url)+'" alt="" referrerpolicy="no-referrer"/><span>'+esc(p.title)+'</span></button>';}).join(''):'<p class="meta">Nothing found. Try a shorter title, or paste a picture link below.</p>';
   }catch(e){if(my===pickToken)$('pp-results').innerHTML='<p class="meta">Could not search. Check your connection and try again.</p>';}
 }
 function choosePoster(v){
   var e=find(detail.cat,detail.id); if(!e)return;
-  setPoster(e,v); saveLocal(); closeSheet('poster-sheet'); renderDetail(); toast('Poster changed');
+  picked[e.id]=1; lsSet(LS_PICKED,JSON.stringify(picked)); setPoster(e,v); saveLocal(); closeSheet('poster-sheet'); renderDetail(); toast('Poster changed');
 }
 
 // ---- drawing ----
@@ -1844,6 +1999,7 @@ $('pp-paste').onsubmit=function(ev){
 };
 $('pp-drawn').onclick=function(){choosePoster('drawn');};
 $('menu-btn').onclick=function(){openSheet('menu-sheet');};
+$('tmdb-btn').onclick=function(){drawKeySheet();closeSheet('menu-sheet');openSheet('tmdb-sheet');};$('tmdb-form').onsubmit=saveKey;$('tmdb-off').onclick=dropKey;
 $('export-btn').onclick=exportData;
 $('import-btn').onclick=function(){$('import-input').click();};
 $('import-input').onchange=function(ev){closeSheet('menu-sheet');importData(ev);};
